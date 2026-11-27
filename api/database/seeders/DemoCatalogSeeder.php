@@ -23,6 +23,7 @@ class DemoCatalogSeeder extends Seeder
     {
         $categories = $this->seedCategories();
         $this->seedProducts($categories);
+        $this->seedSaleVariants();
         $this->seedRentalPolicy();
         $this->seedShipping();
         $this->seedRentalUnits();
@@ -115,6 +116,29 @@ class DemoCatalogSeeder extends Seeder
                     'weight_grams' => 300,
                 ],
             );
+        }
+    }
+
+    /**
+     * Checkout orders a variant, so every sellable demo product needs one.
+     */
+    private function seedSaleVariants(): void
+    {
+        $products = Product::query()
+            ->where('slug', 'like', 'demo-%')
+            ->whereNotNull('price_baisa')
+            ->whereDoesntHave('variants')
+            ->get();
+
+        foreach ($products as $product) {
+            $product->variants()->create([
+                'sku' => $product->sku.'-STD',
+                'name' => ['ar' => 'قياسي', 'en' => 'Standard'],
+                'price_baisa' => null,
+                'sale_stock' => 50,
+                'attributes' => [],
+                'is_active' => true,
+            ]);
         }
     }
 
