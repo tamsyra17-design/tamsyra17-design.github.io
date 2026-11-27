@@ -21,14 +21,32 @@
   },
   "footer": {
     "tagline": "Authentic Omani heritage pieces to buy and rent.",
-    "copyright": "© Omani Heritage. All rights reserved."
+    "copyright": "© Omani Heritage. All rights reserved.",
+    "shop": "Shop",
+    "account": "Account",
+    "contact": "Contact",
+    "location": "Muscat, Sultanate of Oman",
+    "omanOnly": "Prices in OMR · Delivery within Oman"
   },
   "home": {
     "title": "Omani Heritage",
     "subtitle": "Buy and rent heritage pieces",
     "hero": "Omani Heritage",
     "featured": "Featured pieces",
-    "story": "The heritage story"
+    "story": "The heritage story",
+    "badge": "Authentic Omani heritage",
+    "shopNow": "Shop now",
+    "rentNow": "Rent a piece",
+    "categoriesBadge": "Categories",
+    "categoriesTitle": "Shop by category",
+    "categoriesSubtitle": "Find the right piece for every occasion",
+    "featuredBadge": "New arrivals",
+    "featuredSubtitle": "Hand-picked pieces from our collection",
+    "viewAll": "View all products",
+    "rentalOnly": "Rental",
+    "ctaBadge": "Ready for the occasion",
+    "ctaTitle": "Wear your heritage with pride",
+    "ctaSubtitle": "Buy or rent authentic pieces, delivered across Oman."
   },
   "catalog": {
     "shopTitle": "Shop",
@@ -36,7 +54,8 @@
     "all": "All",
     "rentable": "For rent",
     "outOfStock": "Out of stock",
-    "empty": "No products found."
+    "empty": "No products found.",
+    "featured": "Featured"
   },
   "product": {
     "breadcrumbLabel": "Breadcrumb",

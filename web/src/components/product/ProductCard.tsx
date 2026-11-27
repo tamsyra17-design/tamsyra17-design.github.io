@@ -18,27 +18,31 @@ export default function ProductCard({ product, locale }: ProductCardProps) {
   return (
     <TiltCard
       data-testid="product-card"
-      className="group flex w-full flex-col overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
+      className="group flex w-full flex-col overflow-hidden rounded-2xl border border-brand-border bg-brand-surface shadow-md shadow-brand-green/5 transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-green/15"
     >
       <Link
         href={`/products/${product.slug}`}
         className="flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-brand-gold"
       >
-        <div className="relative aspect-[4/5] overflow-hidden bg-brand-sand">
+        <div className="brand-gradient relative aspect-[4/3] overflow-hidden">
           <div
             aria-hidden="true"
-            className="flex h-full w-full items-center justify-center text-6xl font-bold text-brand-green/20"
+            className="absolute inset-0 bg-[url('/hero-poster-light.svg')] bg-cover bg-center opacity-50"
+          />
+          <div
+            aria-hidden="true"
+            className="relative flex h-full w-full items-center justify-center text-7xl font-extrabold text-white/25 transition-transform duration-500 group-hover:scale-110"
           >
             {name.charAt(0)}
           </div>
           {product.is_rentable && (
-            <span className="absolute top-3 start-3 rounded-full bg-brand-gold px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
+            <span className="absolute top-3 start-3 rounded-full bg-gradient-to-b from-brand-gold-light to-brand-gold px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
               {t('rentable')}
             </span>
           )}
           {product.is_featured && (
-            <span className="absolute top-3 end-3 rounded-full bg-brand-green px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
-              Featured
+            <span className="glass absolute top-3 end-3 rounded-full px-2.5 py-1 text-xs font-semibold text-white">
+              {t('featured')}
             </span>
           )}
         </div>

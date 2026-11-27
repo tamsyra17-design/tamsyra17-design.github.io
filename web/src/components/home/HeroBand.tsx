@@ -12,7 +12,6 @@ interface HeroBandProps {
 export default function HeroBand({ children }: HeroBandProps) {
   const t = useTranslations('home');
   const [pinned, setPinned] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
@@ -22,105 +21,57 @@ export default function HeroBand({ children }: HeroBandProps) {
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  useEffect(() => {
-    setIsVisible(true);
-  }, []);
-
   return (
-    <section
-      data-testid="home-hero"
-      data-pinned={pinned ? 'true' : 'false'}
-      className="relative flex min-h-[85vh] flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-brand-sand/40 via-background to-background px-4 py-20 text-center"
-    >
-      <SceneRoot
-        poster={{ light: '/hero-poster-light.svg', dark: '/hero-poster-dark.svg' }}
-        ariaLabel={t('hero')}
+    <div className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+      <section
+        data-testid="home-hero"
+        data-pinned={pinned ? 'true' : 'false'}
+        className="brand-gradient relative isolate overflow-hidden rounded-[2rem] px-6 py-20 text-center text-white shadow-2xl shadow-brand-green/30 sm:py-28"
       >
-        {() => children ?? null}
-      </SceneRoot>
-      <div className="relative z-10 flex max-w-3xl flex-col items-center gap-6">
-        <span
-          className={`rounded-full border border-brand-gold/40 bg-brand-gold/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-brand-gold transition-all duration-700 ${
-            isVisible
-              ? 'opacity-100 translate-y-0'
-              : 'opacity-0 translate-y-4'
-          }`}
-        >
-          Omani Heritage
-        </span>
-        <h1
-          className={`text-5xl font-bold tracking-tight text-brand-green dark:text-brand-sand sm:text-7xl transition-all duration-700 delay-100 ${
-            isVisible
-              ? 'opacity-100 scale-100'
-              : 'opacity-0 scale-95'
-          }`}
-        >
-          {t('hero')}
-        </h1>
-        <p
-          className={`max-w-xl text-lg leading-relaxed text-brand-muted transition-all duration-700 delay-200 ${
-            isVisible
-              ? 'opacity-100 translate-y-0'
-              : 'opacity-0 translate-y-4'
-          }`}
-        >
-          {t('subtitle')}
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <Link
-            href="/shop"
-            className={`rounded-md bg-brand-green px-6 py-3 font-semibold text-white shadow-sm transition-all duration-700 delay-300 hover:bg-brand-green-dark hover:shadow-lg hover:scale-105 active:scale-95 ${
-              isVisible
-                ? 'opacity-100 translate-y-0'
-                : 'opacity-0 translate-y-4'
-            }`}
+        <div className="absolute inset-0 -z-10 [&>[data-testid=scene-root]]:h-full">
+          <SceneRoot
+            poster={{ light: '/hero-poster-light.svg', dark: '/hero-poster-dark.svg' }}
+            ariaLabel={t('hero')}
           >
-            Shop now
-          </Link>
-          <Link
-            href="/rental"
-            className={`rounded-md border border-brand-green px-6 py-3 font-semibold text-brand-green transition-all duration-700 delay-[400ms] hover:bg-brand-green/10 hover:scale-105 active:scale-95 ${
-              isVisible
-                ? 'opacity-100 translate-y-0'
-                : 'opacity-0 translate-y-4'
-            }`}
-          >
-            Rent a piece
-          </Link>
+            {() => children ?? null}
+          </SceneRoot>
         </div>
-      </div>
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% {
-            transform: translateY(0px);
-          }
-          50% {
-            transform: translateY(-10px);
-          }
-        }
 
-        @keyframes glow {
-          0%, 100% {
-            box-shadow: 0 0 20px rgba(139, 101, 51, 0.3);
-          }
-          50% {
-            box-shadow: 0 0 40px rgba(139, 101, 51, 0.6);
-          }
-        }
-
-        @keyframes shimmer {
-          0% {
-            background-position: -1000px 0;
-          }
-          100% {
-            background-position: 1000px 0;
-          }
-        }
-
-        h1 {
-          animation: ${isVisible ? 'float' : 'none'} 3s ease-in-out infinite;
-        }
-      `}</style>
-    </section>
+        <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-6">
+          <span className="glass rise-in rounded-full px-5 py-1.5 text-xs font-semibold tracking-wide text-white/90">
+            {t('badge')}
+          </span>
+          <h1
+            className="rise-in bg-gradient-to-b from-brand-gold-light to-brand-gold bg-clip-text pb-1 text-5xl font-extrabold tracking-tight text-transparent sm:text-7xl"
+            style={{ animationDelay: '100ms' }}
+          >
+            {t('hero')}
+          </h1>
+          <p
+            className="rise-in max-w-xl text-lg leading-relaxed text-white/85"
+            style={{ animationDelay: '200ms' }}
+          >
+            {t('subtitle')}
+          </p>
+          <div
+            className="rise-in flex flex-wrap items-center justify-center gap-3 pt-2"
+            style={{ animationDelay: '300ms' }}
+          >
+            <Link
+              href="/shop"
+              className="rounded-full bg-gradient-to-b from-brand-gold-light to-brand-gold px-7 py-3 font-semibold text-white shadow-lg shadow-black/20 transition-transform hover:-translate-y-0.5 active:translate-y-0"
+            >
+              {t('shopNow')}
+            </Link>
+            <Link
+              href="/rental"
+              className="glass rounded-full px-7 py-3 font-semibold text-white transition-colors hover:bg-white/15"
+            >
+              {t('rentNow')}
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

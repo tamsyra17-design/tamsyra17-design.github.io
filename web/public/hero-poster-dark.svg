@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <pattern id="star" width="120" height="120" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#d4a73f" stroke-opacity="0.16" stroke-width="1.5">
+        <rect x="30" y="30" width="60" height="60"/>
+        <rect x="30" y="30" width="60" height="60" transform="rotate(45 60 60)"/>
+        <circle cx="60" cy="60" r="12"/>
+        <path d="M0 60h18M102 60h18M60 0v18M60 102v18"/>
+      </g>
+    </pattern>
+    <radialGradient id="fade" cx="50%" cy="50%" r="60%">
+      <stop offset="0" stop-color="#0a1517" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#0a1517" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#star)"/>
+  <rect width="1600" height="900" fill="url(#fade)"/>
+</svg>

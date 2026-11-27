@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import LocaleSwitcher from './LocaleSwitcher';
+import NavLink from './NavLink';
 
 const navItems = [
   { href: '/', key: 'home' },
@@ -17,55 +18,48 @@ export default function Header() {
   const tSite = useTranslations('site');
 
   return (
-    <header className="sticky top-0 z-50 border-b border-brand-border bg-background/90 backdrop-blur-md">
+    <header className="brand-gradient sticky top-0 z-50 text-white shadow-lg shadow-brand-green/20">
       <a href="#main-content" className="skip-link">
         {tA11y('skipToContent')}
       </a>
 
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-xl font-bold tracking-tight text-brand-green dark:text-brand-sand"
-        >
-          <span className="inline-block size-8 rounded-full bg-brand-green text-center text-sm leading-8 text-white">
+        <Link href="/" className="flex items-center gap-3 text-lg font-bold tracking-tight text-white">
+          <span
+            aria-hidden="true"
+            className="grid size-10 place-items-center rounded-xl bg-white text-lg font-bold text-brand-green shadow-md"
+          >
             ت
           </span>
           {tSite('name')}
         </Link>
 
-        <div className="flex items-center gap-6">
-          <nav aria-label={t('mainLabel')} className="hidden md:block">
-            <ul className="flex items-center gap-1">
-              {navItems.map((item) => (
-                <li key={item.key}>
-                  <Link
-                    href={item.href}
-                    className="rounded-md px-3 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-brand-sand/60 hover:text-brand-green dark:hover:text-brand-gold"
-                  >
-                    {t(item.key)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+        <nav aria-label={t('mainLabel')} className="hidden md:block">
+          <ul className="flex items-center gap-1">
+            {navItems.map((item) => (
+              <li key={item.key}>
+                <Suspense fallback={null}>
+                  <NavLink href={item.href}>{t(item.key)}</NavLink>
+                </Suspense>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-          <Suspense fallback={null}>
-            <LocaleSwitcher />
-          </Suspense>
-        </div>
+        <Suspense fallback={null}>
+          <LocaleSwitcher />
+        </Suspense>
       </div>
 
-      {/* Mobile nav */}
-      <nav aria-label={t('mainLabel')} className="border-t border-brand-border px-4 py-2 md:hidden">
-        <ul className="flex items-center justify-around gap-1 text-xs font-medium">
+      <nav aria-label={t('mainLabel')} className="border-t border-white/10 px-2 py-2 md:hidden">
+        <ul className="flex items-center justify-around gap-1">
           {navItems.map((item) => (
             <li key={item.key}>
-              <Link
-                href={item.href}
-                className="rounded-md px-2 py-1.5 text-foreground/70 transition-colors hover:text-brand-green dark:hover:text-brand-gold"
-              >
-                {t(item.key)}
-              </Link>
+              <Suspense fallback={null}>
+                <NavLink href={item.href} compact>
+                  {t(item.key)}
+                </NavLink>
+              </Suspense>
             </li>
           ))}
         </ul>

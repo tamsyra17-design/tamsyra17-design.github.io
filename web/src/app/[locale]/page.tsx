@@ -4,9 +4,13 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import HeroBand from '@/components/home/HeroBand';
 import CategoryStrip from '@/components/home/CategoryStrip';
+import CtaBand from '@/components/home/CtaBand';
+import SectionHeading from '@/components/home/SectionHeading';
+import ProductCard from '@/components/product/ProductCard';
+import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { apiGet } from '@/lib/api';
-import { translate, type Category, type Collection, type Product } from '@/lib/types';
+import type { Category, Collection, Product } from '@/lib/types';
 
 type HomePageProps = PageProps<'/[locale]'>;
 
@@ -38,7 +42,7 @@ async function HomeCatalog({ locale }: { locale: (typeof routing.locales)[number
       apiGet<Collection<Product>>('/api/v1/products', { per_page: 8 }),
       apiGet<Collection<Category>>('/api/v1/categories'),
     ]);
-    featured = productsRes.data;
+    featured = productsRes.data.slice(0, 8);
     categories = categoriesRes.data;
   } catch {
     featured = [];
@@ -47,27 +51,48 @@ async function HomeCatalog({ locale }: { locale: (typeof routing.locales)[number
 
   return (
     <>
-      <section className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-        <CategoryStrip categories={categories} locale={locale} />
-      </section>
-      <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6" data-testid="featured-pieces">
-        <h2 className="mb-4 text-2xl font-bold text-brand-green dark:text-brand-sand">
-          {t('featured')}
-        </h2>
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      {categories.length > 0 && (
+        <section
+          aria-labelledby="categories-title"
+          className="mx-auto w-full max-w-7xl px-4 pt-20 sm:px-6 lg:px-8"
+        >
+          <SectionHeading
+            id="categories-title"
+            badge={t('categoriesBadge')}
+            title={t('categoriesTitle')}
+            subtitle={t('categoriesSubtitle')}
+          />
+          <CategoryStrip categories={categories} locale={locale} />
+        </section>
+      )}
+      <section
+        aria-labelledby="featured-title"
+        className="mx-auto w-full max-w-7xl px-4 pt-20 sm:px-6 lg:px-8"
+        data-testid="featured-pieces"
+      >
+        <SectionHeading
+          id="featured-title"
+          badge={t('featuredBadge')}
+          title={t('featured')}
+          subtitle={t('featuredSubtitle')}
+        />
+        <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
           {featured.map((product) => (
             <li key={product.id} className="flex">
-              <a
-                href={`/${locale}/products/${product.slug}`}
-                data-testid="product-card"
-                className="flex w-full flex-col rounded-lg border border-brand-sand p-4"
-              >
-                {translate(product.name, locale)}
-              </a>
+              <ProductCard product={product} locale={locale} />
             </li>
           ))}
         </ul>
+        <div className="mt-10 flex justify-center">
+          <Link
+            href="/shop"
+            className="rounded-full border-2 border-brand-green px-7 py-2.5 font-semibold text-brand-green transition-colors hover:bg-brand-green hover:text-white dark:border-brand-gold-light dark:text-brand-gold-light"
+          >
+            {t('viewAll')}
+          </Link>
+        </div>
       </section>
+      <CtaBand />
     </>
   );
 }

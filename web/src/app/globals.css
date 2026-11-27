@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f3ec;
-  --foreground: #1a1612;
+  --background: #f8fafb;
+  --foreground: #0f172a;
 
-  --brand-green: #1a3a2f;
-  --brand-green-dark: #0f261e;
-  --brand-green-light: #2d5a47;
-  --brand-gold: #b8860b;
-  --brand-gold-light: #d4a017;
-  --brand-sand: #ece4d4;
-  --brand-sand-dark: #ddd2bc;
-  --brand-ink: #1a1612;
-  --brand-muted: #6b6560;
-  --brand-border: #e0d8c8;
+  /* "green" tokens carry the deep teal brand colour. */
+  --brand-green: #1f4e55;
+  --brand-green-dark: #153a40;
+  --brand-green-light: #2f6b73;
+  --brand-gold: #a87a26;
+  --brand-gold-light: #d4a73f;
+  --brand-sand: #e8f0f0;
+  --brand-sand-dark: #d3e1e2;
+  --brand-ink: #0f172a;
+  --brand-muted: #5b6b7c;
+  --brand-border: #e2e8f0;
   --brand-surface: #ffffff;
 }
 
@@ -41,13 +42,42 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0f0e0c;
-    --foreground: #f0ebe2;
-    --brand-sand: #1e1c18;
-    --brand-sand-dark: #2a2722;
-    --brand-border: #2a2722;
-    --brand-surface: #1a1816;
-    --brand-muted: #9a948c;
+    --background: #0a1517;
+    --foreground: #e8f0f0;
+    --brand-sand: #142629;
+    --brand-sand-dark: #1c3236;
+    --brand-border: #1f3539;
+    --brand-surface: #10201f;
+    --brand-muted: #94a8b0;
+  }
+}
+
+.brand-gradient {
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgb(168 122 38 / 0.28), transparent 55%),
+    linear-gradient(135deg, var(--brand-green-light), var(--brand-green) 45%, var(--brand-green-dark));
+}
+
+.glass {
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(8px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise-in {
+    animation: rise-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
