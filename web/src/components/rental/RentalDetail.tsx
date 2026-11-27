@@ -75,14 +75,14 @@ export default function RentalDetail({ slug, locale }: RentalDetailProps) {
           `/api/v1/rental/products/${slug}/availability`,
           { from: nextFrom, to: nextTo },
         ),
-        apiPost<RentalQuote>('/api/v1/rental/quote', {
+        apiPost<{ data: RentalQuote }>('/api/v1/rental/quote', {
           product_slug: slug,
           from: nextFrom,
           to: nextTo,
         }),
       ]);
       setAvailability(avail.available);
-      setQuote(q);
+      setQuote(q.data);
     } catch {
       setError(t('quoteError'));
       setQuote(null);
