@@ -68,7 +68,7 @@ export default function ProductCard({ product, locale }: ProductCardProps) {
           )}
           <div className="mt-auto flex items-center justify-between gap-2 pt-3">
             <Price baisa={product.price_baisa} locale={locale} className="text-lg" />
-            {!product.available_for_sale && (
+            {(!product.available_for_sale || product.in_stock === false) && (
               <span className="text-xs font-medium text-brand-muted">
                 {t('outOfStock')}
               </span>

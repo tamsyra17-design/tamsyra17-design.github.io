@@ -59,6 +59,7 @@ class Product extends Model
             'short_description' => 'array',
             'description' => 'array',
             'price_baisa' => 'integer',
+            'shared_stock' => 'integer',
             'weight_grams' => 'integer',
             'is_active' => 'boolean',
             'is_rentable' => 'boolean',
@@ -131,16 +132,43 @@ class Product extends Model
     }
 
     /**
-     * Units available for sale, summed over active variants. Uses the loaded
-     * relation when present to avoid an extra query.
+     * Whether every variant sells from one shared count (POS products: the
+     * POS keeps a single stock number for the item) instead of its own.
+     */
+    public function usesSharedStock(): bool
+    {
+        return $this->shared_stock !== null;
+    }
+
+    /**
+     * Units available for sale: the shared pool, or the sum over active
+     * variants. Uses the loaded relation when present to avoid a query.
      */
     public function saleStock(): int
     {
-        if ($this->relationLoaded('variants')) {
-            return (int) $this->variants->where('is_active', true)->sum('sale_stock');
+        $active = $this->relationLoaded('variants')
+            ? $this->variants->where('is_active', true)
+            : null;
+
+        if ($this->usesSharedStock()) {
+            $hasVariant = $active !== null
+                ? $active->isNotEmpty()
+                : $this->variants()->where('is_active', true)->exists();
+
+            return $hasVariant ? max(0, (int) $this->shared_stock) : 0;
         }
 
-        return (int) $this->variants()->where('is_active', true)->sum('sale_stock');
+        return (int) ($active !== null
+            ? $active->sum('sale_stock')
+            : $this->variants()->where('is_active', true)->sum('sale_stock'));
+    }
+
+    /**
+     * Units of one of this product's variants that can be sold right now.
+     */
+    public function stockFor(ProductVariant $variant): int
+    {
+        return max(0, (int) ($this->usesSharedStock() ? $this->shared_stock : $variant->sale_stock));
     }
 
     public function inStock(): bool

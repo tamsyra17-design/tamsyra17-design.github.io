@@ -2,6 +2,7 @@
 
 namespace App\Services\Pos;
 
+use App\Models\OrderItem;
 use App\Models\PosReservation;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -123,12 +124,27 @@ class PosCatalogSync
      */
     private function syncVariant(Product $product, array $item, string $code): void
     {
-        $stock = ($item['track_stock'] ?? true) ? max(0, (int) ($item['quantity'] ?? 0)) : self::UNTRACKED_STOCK;
+        $stock = ($item['track_stock'] ?? true)
+            ? max(0, (int) ($item['quantity'] ?? 0) - (int) ($item['reserved_for_web'] ?? 0) - $this->unsentWebUnits($product))
+            : self::UNTRACKED_STOCK;
 
-        $variant = $product->variants()->where('sku', $code.'-STD')->first()
-            ?? $product->variants()->orderBy('id')->first();
+        // The POS has one stock number per item, so every website variant of
+        // it sells from that one pool. Variants the shop adds (colours, sizes,
+        // ...) are the shop's to name, price and switch off; sync never
+        // touches them.
+        $product->shared_stock = $stock;
+        $product->save();
 
-        if ($variant === null) {
+        $standard = $product->variants()->where('sku', $code.'-STD')->first();
+
+        if ($standard !== null) {
+            // Mirrored only for admin screens that list per-variant stock.
+            $standard->update(['sale_stock' => $stock]);
+
+            return;
+        }
+
+        if (! $product->variants()->exists()) {
             $product->variants()->create([
                 'sku' => $code.'-STD',
                 'name' => ['ar' => 'قياسي', 'en' => 'Standard'],
@@ -137,11 +153,22 @@ class PosCatalogSync
                 'attributes' => [],
                 'is_active' => true,
             ]);
-
-            return;
         }
+    }
 
-        $variant->update(['sale_stock' => $stock, 'is_active' => true]);
+    /**
+     * Units in website orders the POS has not received yet (the push runs
+     * right after checkout and retries every few minutes). Without this a
+     * sync in between would hand those units back to the shop.
+     */
+    private function unsentWebUnits(Product $product): int
+    {
+        return (int) OrderItem::query()
+            ->where('product_id', $product->getKey())
+            ->whereHas('order', fn ($query) => $query
+                ->whereNull('pos_pushed_at')
+                ->where('status', '!=', 'cancelled'))
+            ->sum('qty');
     }
 
     /**

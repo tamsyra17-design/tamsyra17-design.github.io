@@ -32,6 +32,7 @@ class ProductDetailResource extends JsonResource
             'is_featured' => $this->is_featured,
             'available_for_sale' => $this->isAvailableForSale(),
             'available_for_rental' => $this->isAvailableForRental(),
+            'in_stock' => Product::hasVariantsRelation() && $this->saleStock() > 0,
             'model_3d_url' => ProductResource::publicUrl($this->model_3d_url),
             'model_3d_poster' => ProductResource::publicUrl($this->model_3d_poster),
             'category' => $this->category ? new CategoryResource($this->category) : null,
@@ -76,6 +77,9 @@ class ProductDetailResource extends JsonResource
             'name' => ProductResource::translations($variant->name),
             'price_baisa' => $variant->price_baisa,
             'attributes' => $variant->attributes ?? [],
+            // POS products: every variant shares one count, so all of them
+            // run out together.
+            'in_stock' => $this->resource->stockFor($variant) > 0,
         ])->values()->all();
     }
 }

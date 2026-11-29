@@ -31,6 +31,10 @@ class ProductResource extends JsonResource
             'is_rentable' => $this->is_rentable,
             'is_featured' => $this->is_featured,
             'available_for_sale' => $this->isAvailableForSale(),
+            // Units left to sell (shared pool for POS products, else summed
+            // over variants). Only when variants are loaded, to avoid a query
+            // per product in lists that do not need it.
+            'in_stock' => $this->when($this->relationLoaded('variants'), fn (): bool => $this->saleStock() > 0),
             'available_for_rental' => $this->isAvailableForRental(),
             'image' => $this->relationLoaded('images') ? self::publicUrl($this->primaryImagePath()) : null,
             'model_3d_url' => self::publicUrl($this->model_3d_url),

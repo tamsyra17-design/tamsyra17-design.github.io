@@ -26,6 +26,8 @@ export interface Product {
   is_featured: boolean;
   available_for_sale: boolean;
   available_for_rental: boolean;
+  /** Units left to sell; absent on older API responses (treat as in stock). */
+  in_stock?: boolean;
   /** Absolute URL of the primary image, or null. */
   image?: string | null;
   /** Absolute URL of a meshopt-compressed GLB, or null (the viewer shows a silhouette). */
@@ -71,6 +73,8 @@ export interface ProductVariant {
   /** `null` means the variant sells at the product price. */
   price_baisa: number | null;
   attributes: Record<string, string>;
+  /** False when sold out. POS products share one count, so all variants sell out together. */
+  in_stock?: boolean;
 }
 
 /** Detail shape from `GET /api/v1/products/{slug}` (ProductDetailResource). */

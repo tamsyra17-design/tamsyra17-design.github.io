@@ -22,6 +22,19 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // Do not advertise the framework/version in a response header.
   poweredByHeader: false,
+  // LOW_MEMORY_BUILD=1 (the production box): one static-generation worker
+  // with few pages in flight. Several workers ran this machine out of memory
+  // mid-build. Normal builds keep the defaults.
+  ...(process.env.LOW_MEMORY_BUILD === '1'
+    ? {
+        experimental: {
+          cpus: 1,
+          staticGenerationMaxConcurrency: 2,
+          staticGenerationMinPagesPerWorker: 1000,
+          staticGenerationRetryCount: 2,
+        },
+      }
+    : {}),
   typescript: {
     // The production box is low on RAM and the separate type-check phase can
     // run it out of memory. Types are still checked in development and in a

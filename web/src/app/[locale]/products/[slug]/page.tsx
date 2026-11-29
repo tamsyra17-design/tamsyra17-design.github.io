@@ -71,7 +71,8 @@ async function ProductDetailView({
   const name = translate(product.name, locale);
   const summary = translate(product.short_description, locale);
   const description = translate(product.description, locale);
-  const inStock = product.available_for_sale;
+  // For sale and with units left (POS products: the one shared count).
+  const inStock = product.available_for_sale && product.in_stock !== false;
   const primaryImage = product.images.find((image) => image.is_primary) ?? product.images[0];
 
   return (

@@ -43,12 +43,14 @@ export default function AddToCartButton({
   const hydrated = useCartHydrated();
   const addItem = useCartStore((state) => state.addItem);
   const openDrawer = useCartDrawer((state) => state.setOpen);
+  // Start on the first option that is still in stock.
   const [variantId, setVariantId] = useState<number | null>(
-    variants[0]?.id ?? null,
+    (variants.find((item) => item.in_stock !== false) ?? variants[0])?.id ?? null,
   );
   const [added, setAdded] = useState(false);
 
   const variant = variants.find((item) => item.id === variantId);
+  const canBuy = inStock && variant?.in_stock !== false;
   const linePrice = variant?.price_baisa ?? priceBaisa;
   const variantName = variant ? translate(variant.name, locale) : '';
 
@@ -91,8 +93,10 @@ export default function AddToCartButton({
             className="rounded-md border border-brand-sand bg-background px-3 py-2"
           >
             {variants.map((item) => (
-              <option key={item.id} value={item.id}>
-                {translate(item.name, locale)}
+              <option key={item.id} value={item.id} disabled={item.in_stock === false}>
+                {item.in_stock === false
+                  ? `${translate(item.name, locale)} — ${t('outOfStock')}`
+                  : translate(item.name, locale)}
               </option>
             ))}
           </select>
@@ -107,10 +111,10 @@ export default function AddToCartButton({
         data-testid="add-to-cart"
         onClick={handleAdd}
         // Wait for the persisted cart to load so a click can't overwrite it.
-        disabled={!inStock || !hydrated}
+        disabled={!canBuy || !hydrated}
         className="rounded-md bg-brand-green px-6 py-3 font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {inStock ? t('addToCart') : t('outOfStock')}
+        {canBuy ? t('addToCart') : t('outOfStock')}
       </button>
 
       <p role="status" className="min-h-5 text-sm text-brand-green">

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
 use App\Services\Exceptions\ShippingUnavailableException;
@@ -91,7 +92,13 @@ class OrderPlacer
                     'line_total_baisa' => $line['line_total_baisa'],
                 ]);
 
-                $variant->decrement('sale_stock', $line['qty']);
+                // Shared-stock products (from the POS) sell every variant out of
+                // one count; others keep stock per variant.
+                if ($variant->product->usesSharedStock()) {
+                    $variant->product->decrement('shared_stock', $line['qty']);
+                } else {
+                    $variant->decrement('sale_stock', $line['qty']);
+                }
             }
 
             $payment = $order->payments()->create([
@@ -118,13 +125,26 @@ class OrderPlacer
     {
         $ids = array_map(fn (array $item): int => (int) $item['variant_id'], $items);
 
-        return ProductVariant::query()
+        $variants = ProductVariant::query()
             ->whereIn('id', $ids)
             ->orderBy('id')
             ->lockForUpdate()
             ->get()
-            ->load('product')
             ->keyBy('id');
+
+        // Lock the products too (after the variants, in id order, so every
+        // checkout takes locks in the same order): a shared stock pool lives
+        // on the product row and must not be read stale by a parallel order.
+        $products = Product::query()
+            ->whereIn('id', $variants->pluck('product_id')->unique()->all())
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
+
+        return $variants->each(
+            fn (ProductVariant $variant) => $variant->setRelation('product', $products->get($variant->product_id)),
+        );
     }
 
     /**
@@ -136,6 +156,9 @@ class OrderPlacer
     {
         $lines = [];
         $errors = [];
+        // Units already taken from each shared pool by earlier lines of this
+        // order (two variants of one POS product draw from the same count).
+        $takenFromPool = [];
 
         foreach ($items as $index => $item) {
             $variant = $variants->get((int) $item['variant_id']);
@@ -148,10 +171,21 @@ class OrderPlacer
                 continue;
             }
 
-            if ($variant->sale_stock < $qty) {
-                $errors["items.{$index}.qty"] = __('Only :count left in stock.', ['count' => $variant->sale_stock]);
+            $product = $variant->product;
+            $available = $product->stockFor($variant);
+
+            if ($product->usesSharedStock()) {
+                $available = max(0, $available - ($takenFromPool[$product->id] ?? 0));
+            }
+
+            if ($available < $qty) {
+                $errors["items.{$index}.qty"] = __('Only :count left in stock.', ['count' => $available]);
 
                 continue;
+            }
+
+            if ($product->usesSharedStock()) {
+                $takenFromPool[$product->id] = ($takenFromPool[$product->id] ?? 0) + $qty;
             }
 
             $lines[] = [

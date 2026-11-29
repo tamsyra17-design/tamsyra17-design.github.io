@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Rental;
 use App\Models\RentalDeposit;
@@ -26,10 +27,18 @@ class SalesOverview extends BaseWidget
             ->whereIn('status', ['held', 'charged'])
             ->sum('amount_baisa');
 
+        // Per-variant stock, plus POS products whose one shared count is low.
         $lowStock = ProductVariant::query()
             ->where('is_active', true)
             ->where('sale_stock', '<=', 2)
-            ->count();
+            ->whereHas('product', fn ($query) => $query->whereNull('shared_stock'))
+            ->count()
+            + Product::query()
+                ->where('is_active', true)
+                ->whereNotNull('shared_stock')
+                ->where('shared_stock', '<=', 2)
+                ->whereHas('variants', fn ($query) => $query->where('is_active', true))
+                ->count();
 
         return [
             Stat::make('Sales today', number_format($todaySales / 1000, 3).' OMR'),

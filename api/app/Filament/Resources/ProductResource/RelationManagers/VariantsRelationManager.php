@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ProductResource\RelationManagers;
 
+use App\Models\Product;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -11,6 +12,7 @@ use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
@@ -25,6 +27,13 @@ class VariantsRelationManager extends RelationManager
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('admin.relations.variants');
+    }
+
+    private function ownerUsesSharedStock(): bool
+    {
+        $owner = $this->getOwnerRecord();
+
+        return $owner instanceof Product && $owner->usesSharedStock();
     }
 
     public function form(Schema $schema): Schema
@@ -59,13 +68,23 @@ class VariantsRelationManager extends RelationManager
                     ->integer()
                     ->minValue(0)
                     ->maxValue(4294967295),
+                // POS products: one shared count for all variants, kept by
+                // the POS sync, so there is no per-variant stock to type.
+                Callout::make(__('admin.pos.shared_stock'))
+                    ->description(fn (): string => __('admin.pos.shared_stock_help', [
+                        'count' => (int) $this->getOwnerRecord()->shared_stock,
+                    ]))
+                    ->info()
+                    ->visible(fn (): bool => $this->ownerUsesSharedStock())
+                    ->columnSpanFull(),
                 TextInput::make('sale_stock')
                     ->label(__('admin.fields.sale_stock'))
                     ->integer()
                     ->minValue(0)
                     ->maxValue(4294967295)
                     ->default(0)
-                    ->required(),
+                    ->required()
+                    ->hidden(fn (): bool => $this->ownerUsesSharedStock()),
                 KeyValue::make('attributes')
                     ->label(__('admin.fields.attributes'))
                     ->columnSpanFull(),
@@ -90,7 +109,12 @@ class VariantsRelationManager extends RelationManager
                         ? '—'
                         : number_format($state / 1000, 3).' OMR'),
                 TextColumn::make('sale_stock')
-                    ->label(__('admin.fields.sale_stock'))
+                    ->label(fn (): string => $this->ownerUsesSharedStock()
+                        ? __('admin.pos.shared_stock')
+                        : __('admin.fields.sale_stock'))
+                    ->state(fn ($record): int => $this->ownerUsesSharedStock()
+                        ? (int) $this->getOwnerRecord()->shared_stock
+                        : (int) $record->sale_stock)
                     ->sortable(),
                 IconColumn::make('is_active')
                     ->label(__('admin.fields.is_active'))
