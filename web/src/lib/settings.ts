@@ -25,9 +25,12 @@ export interface PublicSettings {
   contact_phone?: string | null;
   contact_whatsapp?: string | null;
   contact_email?: string | null;
+  social_facebook?: string | null;
   social_instagram?: string | null;
   social_x?: string | null;
   social_tiktok?: string | null;
+  social_youtube?: string | null;
+  social_snapchat?: string | null;
 }
 
 /** Live settings, or null when the API is unreachable (callers fall back to messages). */

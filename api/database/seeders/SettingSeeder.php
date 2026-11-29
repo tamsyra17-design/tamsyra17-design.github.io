@@ -20,9 +20,12 @@ class SettingSeeder extends Seeder
         'contact_whatsapp' => ['group' => 'contact', 'value' => '+968 0000 0000'],
         'contact_email' => ['group' => 'contact', 'value' => 'info@example.com'],
         'contact_address' => ['group' => 'contact', 'value' => ['ar' => 'مسقط، سلطنة عُمان', 'en' => 'Muscat, Sultanate of Oman']],
+        'social_facebook' => ['group' => 'social', 'value' => null],
         'social_instagram' => ['group' => 'social', 'value' => null],
         'social_x' => ['group' => 'social', 'value' => null],
         'social_tiktok' => ['group' => 'social', 'value' => null],
+        'social_youtube' => ['group' => 'social', 'value' => null],
+        'social_snapchat' => ['group' => 'social', 'value' => null],
         'free_shipping_threshold_baisa' => ['group' => 'shipping', 'value' => 50000],
         'payment_methods' => ['group' => 'payments', 'value' => ['cod']],
     ];

@@ -14,13 +14,9 @@ export default async function FooterContact() {
 
   const address = settings?.contact_address?.[locale as Locale] || t('location');
   const phone = settings?.contact_phone;
-  const whatsapp = settings?.contact_whatsapp?.replace(/\D/g, '');
-  const socials = [
-    ['Instagram', settings?.social_instagram],
-    ['X', settings?.social_x],
-    ['TikTok', settings?.social_tiktok],
-  ].filter((entry): entry is [string, string] => /^https?:\/\//i.test(entry[1] ?? ''));
 
+  // WhatsApp now appears as an icon in the social row (SocialLinks), so it is
+  // not repeated here as a text link.
   return (
     <>
       <li className="text-white/75">{address}</li>
@@ -31,13 +27,6 @@ export default async function FooterContact() {
           </a>
         </li>
       )}
-      {whatsapp && (
-        <li>
-          <a href={`https://api.whatsapp.com/send?phone=${whatsapp}`} target="_blank" rel="noopener noreferrer" className={linkClass}>
-            WhatsApp
-          </a>
-        </li>
-      )}
       {settings?.contact_email && (
         <li>
           <a href={`mailto:${settings.contact_email}`} className={linkClass}>
@@ -45,13 +34,6 @@ export default async function FooterContact() {
           </a>
         </li>
       )}
-      {socials.map(([label, url]) => (
-        <li key={label}>
-          <a href={url} target="_blank" rel="noopener noreferrer" className={linkClass}>
-            {label}
-          </a>
-        </li>
-      ))}
     </>
   );
 }

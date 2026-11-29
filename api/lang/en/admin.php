@@ -168,6 +168,21 @@ return [
         'maintenance' => 'Maintenance',
         'retired' => 'Retired',
     ],
+    'socials' => [
+        'label' => 'Social links',
+        'help' => 'Paste the full address of each profile. Empty boxes are hidden. The icons appear in the site footer.',
+        'save' => 'Save social links',
+        'saved' => 'Social links saved.',
+        'platforms' => [
+            'facebook' => 'Facebook',
+            'instagram' => 'Instagram',
+            'x' => 'X (Twitter)',
+            'tiktok' => 'TikTok',
+            'youtube' => 'YouTube',
+            'snapchat' => 'Snapchat',
+        ],
+    ],
+
     'branding' => [
         'label' => 'Logo & fonts',
         'logo_section' => 'Logo',

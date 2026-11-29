@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import FooterContact from './FooterContact';
 import Logo from './Logo';
 import SiteLogo from './SiteLogo';
+import SocialLinks from './SocialLinks';
 import StoreName from './StoreName';
 
 export default function Footer() {
@@ -27,6 +28,9 @@ export default function Footer() {
               </Suspense>
             </Link>
             <p className="max-w-sm text-sm leading-relaxed text-white/75">{t('tagline')}</p>
+            <Suspense fallback={null}>
+              <SocialLinks />
+            </Suspense>
           </div>
         </div>
         <div className="glass rounded-2xl p-6">
