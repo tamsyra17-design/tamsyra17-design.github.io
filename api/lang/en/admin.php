@@ -79,6 +79,8 @@ return [
         'sale_stock' => 'Stock for sale',
         'attributes' => 'Attributes',
         'variant_price_help' => '1 OMR = 1000 baisa. Leave empty to use the product price.',
+        'variant_image' => 'Option photo',
+        'variant_image_help' => 'JPG, PNG or WebP, up to 4 MB, square works best. Shown as a small picture to pick this option; when chosen it becomes the big product image. Without a photo the option shows as its name.',
         'key' => 'Key',
         'group' => 'Group',
         'group_help' => 'Settings in the Private group are never shown on the storefront.',

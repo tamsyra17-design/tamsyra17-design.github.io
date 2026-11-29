@@ -73,6 +73,8 @@ export interface ProductVariant {
   /** `null` means the variant sells at the product price. */
   price_baisa: number | null;
   attributes: Record<string, string>;
+  /** Absolute URL of the option's photo, or null (the picker shows its name). */
+  image?: string | null;
   /** False when sold out. POS products share one count, so all variants sell out together. */
   in_stock?: boolean;
 }

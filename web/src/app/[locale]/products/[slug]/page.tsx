@@ -105,7 +105,7 @@ async function ProductDetailView({
       </nav>
 
       <div className="grid gap-8 md:grid-cols-2">
-        <ProductGallery images={product.images} name={name} locale={locale} />
+        <ProductGallery productId={product.id} images={product.images} name={name} locale={locale} />
 
         <div className="flex flex-col gap-4">
           <h1 className="text-3xl font-bold tracking-tight text-brand-green dark:text-brand-sand">

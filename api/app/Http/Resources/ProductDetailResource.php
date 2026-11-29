@@ -77,6 +77,8 @@ class ProductDetailResource extends JsonResource
             'name' => ProductResource::translations($variant->name),
             'price_baisa' => $variant->price_baisa,
             'attributes' => $variant->attributes ?? [],
+            // Absolute URL of the option's photo, or null (show its name).
+            'image' => ProductResource::publicUrl($variant->image_path),
             // POS products: every variant shares one count, so all of them
             // run out together.
             'in_stock' => $this->resource->stockFor($variant) > 0,

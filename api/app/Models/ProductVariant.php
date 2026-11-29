@@ -28,6 +28,7 @@ class ProductVariant extends Model
         'price_baisa',
         'sale_stock',
         'attributes',
+        'image_path',
         'is_active',
     ];
 

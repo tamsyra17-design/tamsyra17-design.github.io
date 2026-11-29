@@ -8,6 +8,7 @@ use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -16,6 +17,7 @@ use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -85,6 +87,18 @@ class VariantsRelationManager extends RelationManager
                     ->default(0)
                     ->required()
                     ->hidden(fn (): bool => $this->ownerUsesSharedStock()),
+                // Shown as the option's small picture on the product page;
+                // choosing the option puts it in the big gallery image.
+                FileUpload::make('image_path')
+                    ->label(__('admin.fields.variant_image'))
+                    ->helperText(__('admin.fields.variant_image_help'))
+                    ->image()
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                    ->maxSize(4096)
+                    ->disk('public')
+                    ->visibility('public')
+                    ->directory(fn (): string => 'products/'.$this->getOwnerRecord()->getKey().'/variants')
+                    ->columnSpanFull(),
                 KeyValue::make('attributes')
                     ->label(__('admin.fields.attributes'))
                     ->columnSpanFull(),
@@ -96,6 +110,11 @@ class VariantsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('sku')
             ->columns([
+                ImageColumn::make('image_path')
+                    ->label(__('admin.fields.variant_image'))
+                    ->disk('public')
+                    ->square()
+                    ->size(40),
                 TextColumn::make('sku')
                     ->label(__('admin.fields.sku'))
                     ->searchable(),
