@@ -43,7 +43,9 @@ class PosOrderPusher
 
     /**
      * Order lines store {product: {ar, en}, variant: {ar, en}}; older lines a
-     * plain {ar, en} pair. The POS keeps English item names.
+     * plain {ar, en} pair. The POS keeps English item names. The option the
+     * customer chose (colour, size, ...) is added, "Superturma — Red", so
+     * staff pick the right piece: the POS itself has no variants.
      */
     private function lineName(mixed $name): string
     {
@@ -51,9 +53,36 @@ class PosOrderPusher
             return $name;
         }
 
-        $pair = is_array($name) ? ($name['product'] ?? $name) : [];
+        if (! is_array($name)) {
+            return '';
+        }
 
-        return is_array($pair) ? (string) ($pair['en'] ?? $pair['ar'] ?? '') : '';
+        $product = $this->english($name['product'] ?? $name);
+        $variant = $this->variantName($name);
+
+        return $variant !== '' && $product !== '' ? "{$product} — {$variant}" : $product;
+    }
+
+    /**
+     * The chosen option's name, or '' when there is none worth showing (the
+     * single automatic "Standard" option, or a name equal to the product's).
+     */
+    private function variantName(mixed $name): string
+    {
+        if (! is_array($name) || ! is_array($name['variant'] ?? null)) {
+            return '';
+        }
+
+        $variant = $this->english($name['variant']);
+        $product = $this->english($name['product'] ?? []);
+
+        return in_array(mb_strtolower($variant), ['', 'standard', mb_strtolower($product)], true) ? '' : $variant;
+    }
+
+    /** English text of an {ar, en} pair, Arabic when English is missing. */
+    private function english(mixed $pair): string
+    {
+        return is_array($pair) ? trim((string) (($pair['en'] ?? '') ?: ($pair['ar'] ?? ''))) : '';
     }
 
     /**
@@ -67,6 +96,8 @@ class PosOrderPusher
         $lines = $record->items->map(fn ($item): array => [
             'code' => $item->product?->pos_code ?? (string) $item->sku,
             'name' => $this->lineName($item->name) ?: (string) ($item->product?->name['en'] ?? $item->product?->pos_code ?? ''),
+            // The option on its own too, so the POS can list it separately.
+            'variant' => $this->variantName($item->name) ?: null,
             'quantity' => (int) $item->qty,
             'price_baisa' => (int) $item->unit_price_baisa,
         ])->values()->all();
