@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // them as mixed content on the https storefront.
         $middleware->trustProxies(at: '*');
 
+        // Security headers on every response; also drops X-Powered-By.
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
         // API requests are never redirected to a web login page; they are
         // rendered as JSON by the exception handler below. Resolving
         // route('login') here would fail because this app has no such route.
