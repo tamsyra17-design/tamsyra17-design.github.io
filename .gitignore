@@ -1,0 +1,10 @@
+# Local Claude Code and tooling state (machine-specific, not part of the project).
+/.claude/
+/.superpowers/
+
+# Unrelated repositories that happen to sit inside this working tree.
+/tamsyra17-design.github.io/
+/D:repos/
+
+# Windows "D:repos" shows up with an escaped colon in some tools.
+/D*repos/
