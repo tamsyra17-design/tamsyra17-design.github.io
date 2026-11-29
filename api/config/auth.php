@@ -21,6 +21,13 @@ return [
     ],
 
     /*
+    | Every admin panel user must set up two-factor sign-in (authenticator
+    | app). Only the test suite turns this off, so unrelated admin tests do
+    | not each have to enrol an authenticator first.
+    */
+    'admin_mfa_required' => (bool) env('ADMIN_MFA_REQUIRED', true),
+
+    /*
     |--------------------------------------------------------------------------
     | Authentication Guards
     |--------------------------------------------------------------------------

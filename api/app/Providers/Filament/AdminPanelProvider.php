@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\ManageBranding;
 use App\Http\Middleware\SetPanelLocale;
 use Filament\Actions\Action;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -31,6 +32,19 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // Staff manage their authenticator app and recovery codes here.
+            ->profile()
+            // Two-factor sign-in with an authenticator app (Google or Microsoft
+            // Authenticator, ...). Required for every admin user: anyone who
+            // has not set it up is sent to the setup screen after signing in.
+            ->multiFactorAuthentication(
+                [
+                    AppAuthentication::make()
+                        ->brandName('Tamsirat Aleiz Admin')
+                        ->recoverable(),
+                ],
+                isRequired: fn (): bool => (bool) config('auth.admin_mfa_required', true),
+            )
             ->authGuard('web')
             ->colors([
                 // Matches the storefront's --brand-green token.
