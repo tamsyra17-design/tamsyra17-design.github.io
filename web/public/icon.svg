@@ -1,59 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150" width="1500" height="1500">
   <title>Tamsirat Aleiz</title>
   <rect width="150" height="150" fill="#006B86"/>
 
   <g fill="#FFFFFF">
     <!-- Frame: outer arch (left end terminal + right side down to the lower bar) -->
-    <path d="M34.45 71 V46.83 A40.235 40.235 0 0 1 114.92 46.83 V106" fill="none" stroke="#FFFFFF" stroke-width="2.22"/>
-    <rect x="32.12" y="69.6" width="4.32" height="3.5" rx="0.7"/>
+    <path d="M34.45 71 V46.83 A40.235 40.235 0 0 1 114.92 46.83 V106" fill="none" stroke="#FFFFFF" stroke-width="3.8"/>
+    <rect x="31.3" y="68.6" width="5.6" height="4.8" rx="0.7"/>
 
     <!-- Frame: inner arch, closed by the upper bottom bar -->
-    <path d="M37.95 101 V47.76 A36.58 36.58 0 0 1 111.13 47.76 V101" fill="none" stroke="#FFFFFF" stroke-width="2.1"/>
-    <rect x="36.9" y="100.26" width="75.28" height="2.37"/>
+    <path d="M37.95 101 V47.76 A36.58 36.58 0 0 1 111.13 47.76 V101" fill="none" stroke="#FFFFFF" stroke-width="3.6"/>
+    <rect x="36.9" y="99.6" width="75.28" height="3.7"/>
 
     <!-- Frame: lower bottom bar -->
-    <rect x="36.66" y="104.95" width="79.34" height="2.18"/>
+    <rect x="36.66" y="104.6" width="79.34" height="3.5"/>
 
     <!-- Alif: long stem with top serif and foot -->
-    <path d="M31.7 74.02 H36.35 V124.9 L34.35 127.35 L30.45 128.55 L30.05 127.7 L32.6 125.95 V75.6 H31.7 Z"/>
+    <path d="M31.2 74.02 H36.85 V124.9 L34.35 127.75 L30.05 129.05 L29.45 127.6 L32.6 125.95 V75.6 H31.2 Z"/>
 
     <!-- Baseline -->
-    <rect x="57.11" y="73.26" width="50.71" height="1.49"/>
+    <rect x="57.11" y="72.7" width="50.71" height="2.6"/>
 
     <!-- Loop with rounded corner (left) -->
     <path fill-rule="evenodd" d="M53.41 74.75 V52.25 A6.08 6.08 0 0 0 41.25 52.25 V69.25 A5.5 5.5 0 0 0 46.75 74.75 Z
-             M45.61 73.26 V49.52 A1.755 1.755 0 0 1 49.12 49.52 V73.26 Z"/>
+             M45.11 73.26 V49.52 A2.255 2.255 0 0 1 49.62 49.52 V73.26 Z"/>
 
     <!-- Long stem descending to the frame -->
-    <path d="M56.1 46.3 H60.52 Q61.32 46.3 61.32 47.1 V98.2 L59 100.6 H57.13 V47.8 H56.1 Z"/>
+    <path d="M55.6 46.3 H60.72 Q61.82 46.3 61.82 47.4 V98.2 L59.1 100.6 H56.63 V47.8 H55.6 Z"/>
 
     <!-- Short stem -->
-    <path d="M63.69 46.36 H68.27 Q69.07 46.36 69.07 47.16 V74.75 H64.89 V47.8 H63.69 Z"/>
+    <path d="M63.19 46.36 H68.47 Q69.57 46.36 69.57 47.46 V74.75 H64.39 V47.8 H63.19 Z"/>
 
     <!-- Twin stems joined at the top -->
-    <path d="M71.24 47.05 L72.58 46.7 H81.42 A3 3 0 0 1 84.42 49.7 V74.75 H80.16 V47.93 H76.84 V74.75 H72.58 V47.8 H71.24 Z"/>
+    <path d="M70.74 47.05 L72.38 46.6 H81.62 A3.3 3.3 0 0 1 84.92 49.9 V74.75 H79.86 V47.93 H77.14 V74.75 H72.28 V47.8 H70.74 Z"/>
 
     <!-- Loop (right) -->
-    <path fill-rule="evenodd" d="M87.94 74.75 V52.25 A6.005 6.005 0 0 1 99.95 52.25 V74.75 Z
-             M92.2 73.26 V49.52 A1.8 1.8 0 0 1 95.8 49.52 V73.26 Z"/>
+    <path fill-rule="evenodd" d="M87.44 74.75 V52.25 A6.505 6.505 0 0 1 100.45 52.25 V74.75 Z
+             M91.9 73.26 V49.52 A2.3 2.3 0 0 1 96.1 49.52 V73.26 Z"/>
 
     <!-- Lower loop hanging from the baseline -->
-    <path fill-rule="evenodd" d="M90.06 98.2 V79.9 A5.895 5.895 0 0 1 101.85 79.9 V88.36 H97.65 V77.3 A1.755 1.755 0 0 0 94.14 77.3 V100.6 H92.25 Z"/>
+    <path fill-rule="evenodd" d="M89.56 98.2 V79.9 A6.395 6.395 0 0 1 102.35 79.9 V88.86 H97.15 V77.3 A2.255 2.255 0 0 0 94.64 77.3 V100.6 H91.75 Z"/>
 
     <!-- Right stem -->
-    <path d="M102.32 46.38 H107.02 Q107.82 46.38 107.82 47.18 V74.15 Q107.82 74.75 107.22 74.75 H103.46 V47.8 H102.32 Z"/>
+    <path d="M101.82 46.38 H107.22 Q108.32 46.38 108.32 47.48 V74.15 Q108.32 74.75 107.42 74.75 H102.96 V47.8 H101.82 Z"/>
 
     <!-- Dots -->
-    <circle cx="44.7" cy="41.2" r="2.15"/>
-    <circle cx="49.98" cy="41.2" r="2.15"/>
-    <circle cx="105.7" cy="35.75" r="2.15"/>
-    <circle cx="105.7" cy="41.15" r="2.15"/>
-    <circle cx="66.96" cy="79.88" r="2.15"/>
-    <circle cx="66.96" cy="85.25" r="2.15"/>
+    <circle cx="44.7" cy="41.2" r="2.8"/>
+    <circle cx="49.98" cy="41.2" r="2.8"/>
+    <circle cx="105.7" cy="35.75" r="2.8"/>
+    <circle cx="105.7" cy="41.15" r="2.8"/>
+    <circle cx="66.96" cy="79.88" r="2.8"/>
+    <circle cx="66.96" cy="85.25" r="2.8"/>
   </g>
 
   <!-- TAMSIRAT ALEIZ -->
-  <g fill="none" stroke="#FFFFFF" stroke-width="0.72" stroke-linecap="square" stroke-linejoin="miter">
+  <g fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
     <!-- T --><path d="M37.65 110.95 H41.3 M39.47 110.95 V116.95"/>
     <!-- A --><path d="M43.55 116.95 V112.15 L44.75 110.95 H47.95 V116.95 M43.55 114.15 H47.95"/>
     <!-- M --><path d="M50.5 116.95 V110.95 L52.5 113.35 L54.5 110.95 V116.95"/>

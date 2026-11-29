@@ -58,7 +58,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('3rem')
             ->favicon(fn (): string => ManageBranding::logoUrl(ManageBranding::SETTING_KEY)
                 ?? ManageBranding::logoUrl(ManageBranding::ALT_SETTING_KEY)
-                ?? asset('brand/logo.svg'))
+                ?? asset('brand/favicon.svg'))
             ->userMenuItems([
                 'locale.ar' => Action::make('locale.ar')
                     ->label('العربية')

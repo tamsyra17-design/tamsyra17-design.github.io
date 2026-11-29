@@ -14,7 +14,9 @@ const SAFE_FAMILY = /^[\p{L}\p{N} ]{1,60}$/u;
 const SAFE_PATH = /^[\w./-]{1,200}$/;
 const GOOGLE_FONTS = 'https://fonts.googleapis.com/css2?';
 
-export const DEFAULT_ICON = '/icon.svg';
+// ?v bumps when the built-in favicon changes, so browsers fetch the new one
+// instead of a hard-cached old favicon.
+export const DEFAULT_ICON = '/icon.svg?v=2';
 
 /** Favicon plus the admin's font choices: web-font stylesheets, @font-face for uploads, and per-area rules. */
 export default async function BrandHead() {
