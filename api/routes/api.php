@@ -14,22 +14,26 @@ use App\Http\Controllers\Api\V1\RentalController;
 use App\Http\Controllers\Api\V1\RentalQuoteController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\ShippingRateController;
+use App\Http\Middleware\EdgeCache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/v1/health', HealthController::class);
 
-Route::get('/v1/categories', [CategoryController::class, 'index']);
-
-Route::get('/v1/products', [ProductController::class, 'index']);
-Route::get('/v1/products/{slug}', [ProductController::class, 'show']);
+// Public catalogue reads: Cloudflare may serve these for 60 seconds (see the
+// "Cache public API reads 60s" cache rule), which absorbs read floods.
+// Rental availability is left out on purpose: it must always be live.
+Route::middleware(EdgeCache::class.':60')->group(function () {
+    Route::get('/v1/categories', [CategoryController::class, 'index']);
+    Route::get('/v1/products', [ProductController::class, 'index']);
+    Route::get('/v1/products/{slug}', [ProductController::class, 'show']);
+    Route::get('/v1/settings/public', [SettingController::class, 'public']);
+    Route::get('/v1/hero-slides', [HeroSlideController::class, 'index']);
+    Route::get('/v1/pages/{slug}', [PageController::class, 'show']);
+    Route::get('/v1/shipping/rates', [ShippingRateController::class, 'index']);
+});
 
 Route::get('/v1/rental/products/{slug}/availability', [RentalAvailabilityController::class, 'show']);
-
-Route::get('/v1/settings/public', [SettingController::class, 'public']);
-Route::get('/v1/hero-slides', [HeroSlideController::class, 'index']);
-
-Route::get('/v1/pages/{slug}', [PageController::class, 'show']);
 
 // Guest checkout. Each order locks and decrements stock, so the endpoint gets
 // its own throttle bucket to blunt scripted stock-hoarding.
@@ -42,7 +46,6 @@ Route::get('/v1/orders/{number}', [OrderController::class, 'show'])->middleware(
 // so scripted bookings could block the fleet. Quotes are recalculated as
 // customers pick dates, so that bucket is looser.
 Route::post('/v1/rental/quote', [RentalQuoteController::class, 'store'])->middleware('throttle:60,1,rental-quote');
-Route::get('/v1/shipping/rates', [ShippingRateController::class, 'index']);
 Route::post('/v1/payments/webhook/{gateway}', [PaymentWebhookController::class, 'handle'])
     ->where('gateway', '[a-z0-9_-]+')
     ->middleware('throttle:60,1,payments-webhook');
