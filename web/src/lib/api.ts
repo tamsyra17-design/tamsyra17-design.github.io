@@ -1,5 +1,5 @@
 export const API_URL = (
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000'
+  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8010'
 ).replace(/\/+$/, '');
 
 /** Files on the API's public storage disk; absolute URLs pass through. */

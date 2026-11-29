@@ -1,4 +1,4 @@
-# Omani Heritage Shop
+# Tamsirat Aleiz — Omani Heritage Shop
 
 A bilingual (Arabic/English, RTL) online shop for Omani heritage items
 (musar, shawl, khanjar, saif, bisht, asa). Supports selling and renting, with
@@ -36,21 +36,23 @@ npm install
 
 ## Running locally
 
+The API uses port 8010 (port 8000 is often taken by other local servers).
+
 Two terminals:
 
 ```powershell
-.\start-api.ps1   # http://127.0.0.1:8000
+.\start-api.ps1   # http://127.0.0.1:8010
 .\start-web.ps1   # http://localhost:3000
 ```
 
 ## Smoke checklist
 
-- [ ] `GET http://127.0.0.1:8000/api/v1/health` returns `{"status":"ok","database":"ok"}`.
+- [ ] `GET http://127.0.0.1:8010/api/v1/health` returns `{"status":"ok","database":"ok"}`.
 - [ ] `http://localhost:3000/ar` loads in RTL with the Arabic home.
 - [ ] `http://localhost:3000/en` loads in LTR with the English home.
 - [ ] `http://localhost:3000/ar/shop` lists products with OMR prices.
 - [ ] `http://localhost:3000/ar/rental` lists rentable items.
-- [ ] `http://127.0.0.1:8000/admin` opens the Arabic Filament panel; log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+- [ ] `http://127.0.0.1:8010/admin` opens the Arabic Filament panel; log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 - [ ] A customer (no staff role) is refused from `/admin`.
 - [ ] Guest checkout works end to end and the confirmation page shows the order number.
 - [ ] Guest rental booking works and the confirmation page shows the rental number.

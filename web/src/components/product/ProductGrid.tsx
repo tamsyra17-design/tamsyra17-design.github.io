@@ -20,7 +20,7 @@ export default function ProductGrid({ products, locale }: ProductGridProps) {
   }
 
   return (
-    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
       {products.map((product) => (
         <li key={product.id} className="flex">
           <ProductCard product={product} locale={locale} />
@@ -39,7 +39,7 @@ export function ProductGridSkeleton() {
       {Array.from({ length: 8 }, (_, i) => (
         <li
           key={i}
-          className="aspect-[3/4] animate-pulse rounded-lg bg-brand-sand/60"
+          className="aspect-[4/5] animate-pulse rounded-2xl bg-brand-sand/60"
         />
       ))}
     </ul>

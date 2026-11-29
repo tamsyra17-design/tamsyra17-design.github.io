@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreRentalRequest;
 use App\Http\Resources\RentalResource;
 use App\Models\Rental;
+use App\Services\Pos\PosOrderPusher;
 use App\Services\RentalPlacer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,9 @@ class RentalController extends Controller
     public function store(StoreRentalRequest $request): JsonResponse
     {
         $rental = $this->placer->place($request->validated(), $request->user('sanctum'));
+
+        // Send to the POS after the customer has their confirmation; retried by pos:push-pending.
+        dispatch(fn () => app(PosOrderPusher::class)->push($rental->fresh()))->afterResponse();
 
         return (new RentalResource($rental->load(['items', 'deposit'])))
             ->response()

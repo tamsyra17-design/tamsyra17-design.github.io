@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\ManageBranding;
 use App\Http\Middleware\SetPanelLocale;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
@@ -33,8 +34,17 @@ class AdminPanelProvider extends PanelProvider
             ->authGuard('web')
             ->colors([
                 // Matches the storefront's --brand-green token.
-                'primary' => Color::hex('#0e4f3c'),
+                'primary' => Color::hex('#1f4e55'),
             ])
+            ->brandLogo(fn (): string => ManageBranding::logoUrl(ManageBranding::ALT_SETTING_KEY)
+                ?? ManageBranding::logoUrl(ManageBranding::SETTING_KEY)
+                ?? asset('brand/logo.svg'))
+            ->darkModeBrandLogo(fn (): string => ManageBranding::logoUrl(ManageBranding::SETTING_KEY)
+                ?? asset('brand/logo-white.svg'))
+            ->brandLogoHeight('3rem')
+            ->favicon(fn (): string => ManageBranding::logoUrl(ManageBranding::SETTING_KEY)
+                ?? ManageBranding::logoUrl(ManageBranding::ALT_SETTING_KEY)
+                ?? asset('brand/logo.svg'))
             ->userMenuItems([
                 'locale.ar' => Action::make('locale.ar')
                     ->label('العربية')

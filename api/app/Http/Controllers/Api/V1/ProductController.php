@@ -25,6 +25,7 @@ class ProductController extends Controller
 
         $products = Product::query()
             ->active()
+            ->when(Product::hasImagesRelation(), fn (Builder $query) => $query->with('images'))
             ->when(is_string($category) && $category !== '', fn (Builder $query) => $query->whereHas(
                 'category',
                 fn (Builder $query) => $query->where('slug', $category),

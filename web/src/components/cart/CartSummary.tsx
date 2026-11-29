@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { formatOmr } from '@/lib/money';
+import Money from '@/components/product/Money';
 import type { Locale } from '@/i18n/routing';
 import { useCartStore } from '@/stores/cart';
 
@@ -34,7 +34,7 @@ export default function CartSummary({ locale, children }: CartSummaryProps) {
             dir={locale === 'ar' ? 'rtl' : 'ltr'}
             className="font-semibold tabular-nums"
           >
-            {formatOmr(subtotal, locale)}
+            <Money baisa={subtotal} locale={locale} />
           </dd>
         </div>
         <div className="flex justify-between gap-4 text-zinc-600 dark:text-zinc-400">

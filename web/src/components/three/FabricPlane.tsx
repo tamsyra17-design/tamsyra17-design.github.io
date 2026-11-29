@@ -17,8 +17,8 @@ interface FabricPlaneProps {
   label: string;
 }
 
-const SHEEN = new THREE.Color('#c9a227');
-const BASE = new THREE.Color('#e8dcc4');
+const SHEEN = new THREE.Color('#d4a73f');
+const BASE = new THREE.Color('#2f6b73');
 
 const vertexShader = /* glsl */ `
   uniform float uTime;
@@ -60,14 +60,16 @@ const fragmentShader = /* glsl */ `
 
     // Soft key light so the drape reads, then the weave and the sheen.
     float diffuse = 0.78 + 0.22 * max(dot(n, normalize(vec3(0.3, 0.5, 1.0))), 0.0);
-    vec2 w = fract(vUv * 180.0);
-    float thread = step(0.82, max(w.x, w.y));
-    vec3 color = base * diffuse * (1.0 - 0.09 * thread);
+    // Smooth sinusoidal weave: hard-edged threads alias into moire stripes.
+    vec2 w = sin(vUv * vec2(70.0, 52.0) * 6.2831853);
+    float thread = 0.5 + 0.25 * (w.x + w.y);
+    vec3 color = base * diffuse * (0.96 + 0.06 * thread);
 
     float sheen = pow(1.0 - max(dot(n, normalize(vViewDir)), 0.0), 3.0);
     color += uSheen * sheen * 0.55;
 
     gl_FragColor = vec4(color, 1.0);
+    #include <colorspace_fragment>
   }
 `;
 
@@ -176,7 +178,7 @@ export default function FabricPlane({ textureUrl, posterUrl, label }: FabricPlan
     <figure
       data-testid="fabric-plane"
       data-segments={uSegments}
-      className="overflow-hidden rounded-lg bg-brand-sand/40"
+      className="overflow-hidden rounded-3xl bg-brand-green shadow-xl shadow-brand-green/20"
     >
       <SceneRoot poster={posterUrl} ariaLabel="">
         {(sceneTier) => <Cloth tier={sceneTier} textureUrl={textureUrl} />}

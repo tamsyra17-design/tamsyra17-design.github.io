@@ -14,7 +14,7 @@ class SettingSeeder extends Seeder
      * @var array<string, array{group: string, value: mixed}>
      */
     public const DEFAULTS = [
-        'store_name' => ['group' => 'general', 'value' => ['ar' => 'تراث عُمان', 'en' => 'Omani Heritage']],
+        'store_name' => ['group' => 'general', 'value' => ['ar' => 'تمصيرة العز', 'en' => 'Tamsirat Aleiz']],
         'currency' => ['group' => 'general', 'value' => 'OMR'],
         'contact_phone' => ['group' => 'contact', 'value' => '+968 0000 0000'],
         'contact_whatsapp' => ['group' => 'contact', 'value' => '+968 0000 0000'],

@@ -32,6 +32,7 @@ class ProductResource extends JsonResource
             'is_featured' => $this->is_featured,
             'available_for_sale' => $this->isAvailableForSale(),
             'available_for_rental' => $this->isAvailableForRental(),
+            'image' => $this->relationLoaded('images') ? self::publicUrl($this->primaryImagePath()) : null,
             'model_3d_url' => self::publicUrl($this->model_3d_url),
             'model_3d_poster' => self::publicUrl($this->model_3d_poster),
         ];
@@ -51,7 +52,9 @@ class ProductResource extends JsonResource
             return $value;
         }
 
-        return Storage::disk('public')->url($value);
+        $url = Storage::disk('public')->url($value);
+
+        return Str::startsWith($url, ['http://', 'https://']) ? $url : url($url);
     }
 
     /**

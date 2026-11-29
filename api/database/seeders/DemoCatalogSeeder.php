@@ -27,6 +27,7 @@ class DemoCatalogSeeder extends Seeder
         $this->seedRentalPolicy();
         $this->seedShipping();
         $this->seedRentalUnits();
+        $this->call(DemoImageSeeder::class);
     }
 
     /**

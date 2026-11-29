@@ -20,12 +20,14 @@ export default function CtaBand() {
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
               href="/shop"
+              data-font="button"
               className="rounded-full bg-gradient-to-b from-brand-gold-light to-brand-gold px-7 py-3 font-semibold text-white shadow-lg shadow-black/20 transition-transform hover:-translate-y-0.5"
             >
               {t('shopNow')}
             </Link>
             <Link
               href="/rental"
+              data-font="button"
               className="glass rounded-full px-7 py-3 font-semibold transition-colors hover:bg-white/15"
             >
               {t('rentNow')}

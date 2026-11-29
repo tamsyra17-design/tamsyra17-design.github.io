@@ -29,6 +29,13 @@ const NOISE = /[‎‏؜ \s]/g;
  * string is identical regardless of ICU's per-locale symbol placement.
  */
 export function formatOmr(baisa: number, locale: Locale = 'en'): string {
+  const { currency, amount } = omrParts(baisa, locale);
+
+  return `${currency} ${amount}`;
+}
+
+/** The currency code (`OMR` / `ر.ع.`) and the locale digits, separately. */
+export function omrParts(baisa: number, locale: Locale = 'en'): { currency: string; amount: string } {
   const parts = formatter(locale).formatToParts(baisa / BAISA_PER_RIAL);
   const currency = parts.find((part) => part.type === 'currency')?.value ?? '';
   const amount = parts
@@ -37,5 +44,5 @@ export function formatOmr(baisa: number, locale: Locale = 'en'): string {
     .join('')
     .replace(NOISE, '');
 
-  return `${currency.replace(NOISE, '')} ${amount}`;
+  return { currency: currency.replace(NOISE, ''), amount };
 }

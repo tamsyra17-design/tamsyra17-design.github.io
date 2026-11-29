@@ -1,11 +1,26 @@
 <?php
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Database\Seeders\DemoCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
+
+beforeEach(fn () => Storage::fake('public'));
+
+it('gives every demo product and category a stored image', function () {
+    $this->seed(DemoCatalogSeeder::class);
+
+    foreach (Product::with('images')->get() as $product) {
+        Storage::disk('public')->assertExists($product->primaryImagePath());
+    }
+    foreach (Category::all() as $category) {
+        Storage::disk('public')->assertExists($category->image_path);
+    }
+});
 
 it('gives every sellable demo product an orderable variant', function () {
     $this->seed(DemoCatalogSeeder::class);

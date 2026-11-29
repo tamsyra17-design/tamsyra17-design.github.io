@@ -21,8 +21,8 @@ export default function NavLink({ href, compact = false, children }: NavLinkProp
         compact ? 'px-2.5 py-1.5 text-xs' : 'px-4 py-2 text-sm'
       } ${
         active
-          ? 'bg-white/15 text-white shadow-inner after:absolute after:inset-x-4 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-brand-gold-light'
-          : 'text-white/80 hover:bg-white/10 hover:text-white'
+          ? 'bg-brand-green text-white shadow-sm after:absolute after:inset-x-4 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-brand-gold'
+          : 'text-brand-ink/75 hover:bg-brand-sand hover:text-brand-green dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white'
       }`}
     >
       {children}

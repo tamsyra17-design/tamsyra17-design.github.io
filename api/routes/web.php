@@ -2,6 +2,5 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// The API has no public homepage; send visitors to the storefront.
+Route::get('/', fn () => redirect()->away('https://aleiz.qzz.io'));

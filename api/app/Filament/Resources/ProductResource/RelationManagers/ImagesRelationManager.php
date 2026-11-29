@@ -36,6 +36,8 @@ class ImagesRelationManager extends RelationManager
                 FileUpload::make('path')
                     ->label(__('admin.fields.image'))
                     ->image()
+                    ->disk('public')
+                    ->visibility('public')
                     ->directory(fn (): string => 'products/'.$this->getOwnerRecord()->getKey())
                     ->required(),
                 Fieldset::make(__('admin.fields.alt'))
@@ -68,6 +70,7 @@ class ImagesRelationManager extends RelationManager
             ->columns([
                 ImageColumn::make('path')
                     ->label(__('admin.fields.image'))
+                    ->disk('public')
                     ->square(),
                 TextColumn::make('alt.ar')
                     ->label(__('admin.fields.alt_ar')),

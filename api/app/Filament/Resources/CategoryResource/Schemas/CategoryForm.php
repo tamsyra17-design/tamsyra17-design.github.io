@@ -60,6 +60,8 @@ class CategoryForm
                 FileUpload::make('image_path')
                     ->label(__('admin.fields.image'))
                     ->image()
+                    ->disk('public')
+                    ->visibility('public')
                     ->directory('categories'),
                 TextInput::make('sort_order')
                     ->label(__('admin.fields.sort_order'))

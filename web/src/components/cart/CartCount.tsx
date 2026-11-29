@@ -18,7 +18,7 @@ export default function CartCount() {
       <span
         data-testid="cart-count"
         aria-hidden="true"
-        className="ms-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-brand-green px-1.5 text-xs font-semibold tabular-nums text-white"
+        className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1.5 text-[0.7rem] font-bold tabular-nums text-white ring-2 ring-background"
       >
         {shown}
       </span>

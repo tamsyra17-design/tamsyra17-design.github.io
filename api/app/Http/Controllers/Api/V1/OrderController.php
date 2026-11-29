@@ -7,6 +7,7 @@ use App\Http\Requests\StoreOrderRequest;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
 use App\Services\OrderPlacer;
+use App\Services\Pos\PosOrderPusher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -16,6 +17,9 @@ class OrderController extends Controller
     {
         // Public route: attach the account only when a valid token is sent.
         $order = $placer->place($request->validated(), $request->user('sanctum'));
+
+        // Send to the POS after the customer has their confirmation; retried by pos:push-pending.
+        dispatch(fn () => app(PosOrderPusher::class)->push($order->fresh()))->afterResponse();
 
         return (new OrderResource($order->load(['items', 'payments'])))
             ->response()

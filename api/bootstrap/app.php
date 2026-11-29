@@ -13,6 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // The app sits behind the Cloudflare Tunnel, so trust its forwarded
+        // headers. Without this, generated URLs use http:// and browsers block
+        // them as mixed content on the https storefront.
+        $middleware->trustProxies(at: '*');
+
         // API requests are never redirected to a web login page; they are
         // rendered as JSON by the exception handler below. Resolving
         // route('login') here would fail because this app has no such route.

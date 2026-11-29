@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Relative, so the admin loads files from whichever host it is opened on
+            // (localhost vs 127.0.0.1 would otherwise be blocked as cross-origin).
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

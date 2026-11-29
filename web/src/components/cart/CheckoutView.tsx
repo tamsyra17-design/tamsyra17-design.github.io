@@ -19,7 +19,7 @@ import {
 import { useCartStore } from '@/stores/cart';
 import { useCartHydrated } from '@/stores/useCartHydrated';
 import { apiGet } from '@/lib/api';
-import { formatOmr } from '@/lib/money';
+import Money from '@/components/product/Money';
 import { lineName } from './CartLine';
 import CartSummary from './CartSummary';
 import { CartSkeleton } from './CartView';
@@ -227,7 +227,7 @@ export default function CheckoutView({ locale, paymentMethods }: CheckoutViewPro
 
           {shippingRate !== null && (
             <p data-testid="shipping-total" className="text-sm text-zinc-600 dark:text-zinc-400">
-              {t('shipping')}: {formatOmr(shippingRate, locale)}
+              {t('shipping')}: <Money baisa={shippingRate} locale={locale} />
               {shippingFree ? ` (${t('freeShipping')})` : ''}
             </p>
           )}

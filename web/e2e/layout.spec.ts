@@ -23,7 +23,7 @@ test('shared header and footer are rendered in both locales', async ({
   await expect(page.getByRole('contentinfo')).toBeVisible();
 
   await page.goto('/en');
-  await expect(page.getByRole('heading', { name: 'Omani Heritage' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tamsirat Aleiz' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'العربية' })).toBeVisible();
   await expect(
     page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Shop' }),

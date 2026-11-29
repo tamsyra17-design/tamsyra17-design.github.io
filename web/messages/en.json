@@ -1,6 +1,6 @@
 {
   "site": {
-    "name": "Omani Heritage"
+    "name": "Tamsirat Aleiz"
   },
   "nav": {
     "mainLabel": "Main navigation",
@@ -9,7 +9,8 @@
     "rental": "Rental",
     "cart": "Cart",
     "account": "Account",
-    "track": "Track order"
+    "track": "Track order",
+    "openCart": "Cart"
   },
   "localeSwitcher": {
     "label": "Language",
@@ -21,7 +22,7 @@
   },
   "footer": {
     "tagline": "Authentic Omani heritage pieces to buy and rent.",
-    "copyright": "© Omani Heritage. All rights reserved.",
+    "copyright": "© Tamsirat Aleiz. All rights reserved.",
     "shop": "Shop",
     "account": "Account",
     "contact": "Contact",
@@ -29,9 +30,9 @@
     "omanOnly": "Prices in OMR · Delivery within Oman"
   },
   "home": {
-    "title": "Omani Heritage",
-    "subtitle": "Buy and rent heritage pieces",
-    "hero": "Omani Heritage",
+    "title": "Tamsirat Aleiz",
+    "subtitle": "Men's wedding attire for sale and rent",
+    "hero": "Tamsirat Aleiz",
     "featured": "Featured pieces",
     "story": "The heritage story",
     "badge": "Authentic Omani heritage",
@@ -46,7 +47,13 @@
     "rentalOnly": "Rental",
     "ctaBadge": "Ready for the occasion",
     "ctaTitle": "Wear your heritage with pride",
-    "ctaSubtitle": "Buy or rent authentic pieces, delivered across Oman."
+    "ctaSubtitle": "Buy or rent authentic pieces, delivered across Oman.",
+    "slidesLabel": "Featured",
+    "slidePrev": "Previous slide",
+    "slideNext": "Next slide",
+    "slideGoTo": "Go to slide {n}",
+    "slidePause": "Pause slides",
+    "slidePlay": "Play slides"
   },
   "catalog": {
     "shopTitle": "Shop",
@@ -55,7 +62,11 @@
     "rentable": "For rent",
     "outOfStock": "Out of stock",
     "empty": "No products found.",
-    "featured": "Featured"
+    "featured": "Featured",
+    "shopSubtitle": "Authentic Omani heritage pieces, delivered across Oman.",
+    "searchLabel": "Search products",
+    "searchPlaceholder": "Search for a musar, kuma, khanjar…",
+    "searchResults": "{count, plural, =0 {No results for “{q}”} one {# result for “{q}”} other {# results for “{q}”}}"
   },
   "product": {
     "breadcrumbLabel": "Breadcrumb",
@@ -90,7 +101,10 @@
     "subtotal": "Subtotal",
     "shipping": "Shipping",
     "shippingAtCheckout": "Calculated at checkout",
-    "checkout": "Proceed to checkout"
+    "checkout": "Proceed to checkout",
+    "viewCart": "View cart",
+    "close": "Close cart",
+    "openCart": "Open cart"
   },
   "checkout": {
     "title": "Checkout",
@@ -207,12 +221,20 @@
     "bookError": "Could not complete booking",
     "trackTitle": "Track rental",
     "rentalNumber": "Rental number",
-    "track": "Track"
+    "track": "Track",
+    "subtitle": "Rent heritage pieces for weddings, Eid and national occasions."
   },
   "three": {
     "viewIn3D": "View in 3D",
     "rotateHint": "Drag to rotate",
     "resetHint": "Press R to reset",
     "loadModel": "Load 3D model"
-  }
+  },
+  "announce": [
+    "Authentic Omani products since 1986",
+    "Chat with us on WhatsApp around the clock",
+    "Guaranteed quality or your money back",
+    "Delivery to every region of the Sultanate",
+    "Buy or rent pieces for your occasions"
+  ]
 }

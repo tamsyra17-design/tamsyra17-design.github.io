@@ -2,6 +2,7 @@ import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import PageBanner from '@/components/layout/PageBanner';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { apiGet } from '@/lib/api';
@@ -18,10 +19,8 @@ export default async function RentalPage({ params }: PageProps<'/[locale]/rental
   const t = await getTranslations('rental');
 
   return (
-    <section className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-bold tracking-tight text-brand-green dark:text-brand-sand">
-        {t('title')}
-      </h1>
+    <section className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
+      <PageBanner title={t('title')} subtitle={t('subtitle')} />
       <Suspense fallback={null}>
         <RentalList locale={locale} />
       </Suspense>
@@ -44,30 +43,39 @@ async function RentalList({ locale }: { locale: (typeof routing.locales)[number]
   }
 
   return (
-    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
       {products.data.map((product) => (
         <li key={product.id} className="flex">
           <Link
             href={`/rental/${product.slug}`}
             data-testid="rental-card"
-            className="flex w-full flex-col overflow-hidden rounded-lg border border-brand-sand bg-white/60 transition-shadow hover:shadow-md dark:bg-white/5"
+            className="group flex w-full flex-col overflow-hidden rounded-2xl border border-brand-border bg-brand-surface shadow-md shadow-brand-green/5 transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-green/15"
           >
-            <div
-              aria-hidden="true"
-              className="relative flex aspect-square items-center justify-center bg-brand-sand text-4xl font-semibold text-brand-green/40"
-            >
-              {translate(product.name, locale).charAt(0)}
-              <span className="absolute top-2 start-2 rounded-full bg-brand-gold px-2 py-0.5 text-xs font-medium text-white">
+            <div aria-hidden="true" className="brand-gradient relative aspect-[4/3] overflow-hidden">
+              {product.image ? (
+                // eslint-disable-next-line @next/next/no-img-element -- API-hosted images, origin is deploy-specific
+                <img
+                  src={product.image}
+                  alt=""
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              ) : (
+                <>
+                  <div className="absolute inset-0 bg-[url('/hero-poster-light.svg')] bg-cover bg-center opacity-50" />
+                  <div className="relative flex h-full items-center justify-center text-7xl font-extrabold text-white/25 transition-transform duration-500 group-hover:scale-110">
+                    {translate(product.name, locale).charAt(0)}
+                  </div>
+                </>
+              )}
+              <span className="absolute top-3 start-3 rounded-full bg-gradient-to-b from-brand-gold-light to-brand-gold px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
                 {t('forRent')}
               </span>
             </div>
             <div className="flex flex-1 flex-col gap-1 p-4">
-              <h3 className="font-medium text-foreground">
+              <h3 className="font-semibold text-foreground group-hover:text-brand-green dark:group-hover:text-brand-gold-light">
                 {translate(product.name, locale)}
               </h3>
-              <p className="text-sm font-semibold text-brand-green">
-                {translate(product.short_description, locale)}
-              </p>
             </div>
           </Link>
         </li>

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ProductResource\Schemas;
 
+use App\Models\Product;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -15,6 +16,9 @@ class ProductForm
 {
     public static function configure(Schema $schema): Schema
     {
+        // Name, price and rentability of a POS-synced product are owned by the POS.
+        $fromPos = fn (?Product $record): bool => filled($record?->pos_code);
+
         return $schema
             ->columns(1)
             ->components([
@@ -44,11 +48,14 @@ class ProductForm
                                 TextInput::make('name.ar')
                                     ->label(__('admin.fields.arabic'))
                                     ->required()
-                                    ->maxLength(255),
+                                    ->maxLength(255)
+                                    ->disabled($fromPos)
+                                    ->helperText(fn (?Product $record) => $fromPos($record) ? __('admin.pos.managed') : null),
                                 TextInput::make('name.en')
                                     ->label(__('admin.fields.english'))
                                     ->required()
-                                    ->maxLength(255),
+                                    ->maxLength(255)
+                                    ->disabled($fromPos),
                             ])
                             ->columnSpanFull(),
                         Fieldset::make(__('admin.fields.short_description'))
@@ -79,7 +86,8 @@ class ProductForm
                     ->schema([
                         TextInput::make('price_baisa')
                             ->label(__('admin.fields.price_baisa'))
-                            ->helperText(__('admin.fields.price_help'))
+                            ->helperText(fn (?Product $record) => $fromPos($record) ? __('admin.pos.managed') : __('admin.fields.price_help'))
+                            ->disabled($fromPos)
                             ->integer()
                             ->minValue(0)
                             ->maxValue(4294967295),
@@ -96,6 +104,7 @@ class ProductForm
                             ->label(__('admin.fields.is_active'))
                             ->default(true),
                         Toggle::make('is_rentable')
+                            ->disabled($fromPos)
                             ->label(__('admin.fields.is_rentable'))
                             ->default(false),
                         Toggle::make('is_featured')

@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Services\Pos;
+
+use App\Models\Order;
+use App\Models\Rental;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Throwable;
+
+/**
+ * Sends a web order or rental booking to the POS, where it becomes a pending
+ * online order and the customer is added (matched by phone). Failures are
+ * recorded and retried by `pos:push-pending`; the POS de-duplicates by number.
+ */
+class PosOrderPusher
+{
+    public function __construct(private readonly PosClient $client) {}
+
+    public function push(Order|Rental $record): bool
+    {
+        if (! PosClient::configured() || $record->pos_pushed_at !== null) {
+            return false;
+        }
+
+        try {
+            $reply = $this->client->createOrder($this->payload($record->loadMissing('items.product')));
+        } catch (Throwable $e) {
+            $record->forceFill(['pos_error' => Str::limit($e->getMessage(), 500)])->save();
+            Log::warning('POS push failed', ['number' => $record->number, 'error' => $e->getMessage()]);
+
+            return false;
+        }
+
+        $record->forceFill([
+            'pos_reference' => $reply['web_order'] ?? null,
+            'pos_pushed_at' => now(),
+            'pos_error' => null,
+        ])->save();
+
+        return true;
+    }
+
+    /**
+     * Order lines store {product: {ar, en}, variant: {ar, en}}; older lines a
+     * plain {ar, en} pair. The POS keeps English item names.
+     */
+    private function lineName(mixed $name): string
+    {
+        if (is_string($name)) {
+            return $name;
+        }
+
+        $pair = is_array($name) ? ($name['product'] ?? $name) : [];
+
+        return is_array($pair) ? (string) ($pair['en'] ?? $pair['ar'] ?? '') : '';
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function payload(Order|Rental $record): array
+    {
+        $isRental = $record instanceof Rental;
+        $address = is_array($record->address) ? $record->address : [];
+
+        $lines = $record->items->map(fn ($item): array => [
+            'code' => $item->product?->pos_code ?? (string) $item->sku,
+            'name' => $this->lineName($item->name) ?: (string) ($item->product?->name['en'] ?? $item->product?->pos_code ?? ''),
+            'quantity' => (int) $item->qty,
+            'price_baisa' => (int) $item->unit_price_baisa,
+        ])->values()->all();
+
+        $notes = [];
+        if (! $isRental && (int) $record->shipping_baisa > 0) {
+            $notes[] = 'Shipping '.number_format($record->shipping_baisa / 1000, 3).' OMR';
+        }
+        if ($isRental) {
+            $notes[] = 'Website rental '.$record->number;
+        }
+
+        return [
+            'reference' => (string) $record->number,
+            'kind' => $isRental ? 'rental' : 'sale',
+            'customer' => [
+                'name' => (string) $record->customer_name,
+                'phone' => (string) $record->phone,
+                'email' => $record->email,
+                'address' => implode(', ', array_filter([
+                    $address['line1'] ?? null,
+                    $address['wilayat'] ?? null,
+                    $address['governorate'] ?? null,
+                ])) ?: null,
+            ],
+            'lines' => $lines,
+            'total_baisa' => (int) $record->total_baisa,
+            'deposit_baisa' => $isRental ? (int) $record->deposit_baisa : 0,
+            'rental_from' => $isRental ? $record->start_date?->toDateString() : null,
+            'rental_to' => $isRental ? $record->end_date?->toDateString() : null,
+            'payment_method' => (string) $record->payment_method,
+            'note' => implode(' · ', $notes) ?: null,
+        ];
+    }
+}

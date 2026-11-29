@@ -25,16 +25,28 @@ export default function ProductCard({ product, locale }: ProductCardProps) {
         className="flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-brand-gold"
       >
         <div className="brand-gradient relative aspect-[4/3] overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[url('/hero-poster-light.svg')] bg-cover bg-center opacity-50"
-          />
-          <div
-            aria-hidden="true"
-            className="relative flex h-full w-full items-center justify-center text-7xl font-extrabold text-white/25 transition-transform duration-500 group-hover:scale-110"
-          >
-            {name.charAt(0)}
-          </div>
+          {product.image ? (
+            // eslint-disable-next-line @next/next/no-img-element -- API-hosted images, origin is deploy-specific
+            <img
+              src={product.image}
+              alt={name}
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <>
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-[url('/hero-poster-light.svg')] bg-cover bg-center opacity-50"
+              />
+              <div
+                aria-hidden="true"
+                className="relative flex h-full w-full items-center justify-center text-7xl font-extrabold text-white/25 transition-transform duration-500 group-hover:scale-110"
+              >
+                {name.charAt(0)}
+              </div>
+            </>
+          )}
           {product.is_rentable && (
             <span className="absolute top-3 start-3 rounded-full bg-gradient-to-b from-brand-gold-light to-brand-gold px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
               {t('rentable')}
@@ -51,7 +63,7 @@ export default function ProductCard({ product, locale }: ProductCardProps) {
           <h3 className="font-semibold text-foreground line-clamp-1 group-hover:text-brand-green dark:group-hover:text-brand-gold">
             {name}
           </h3>
-          {summary && (
+          {summary && summary !== name && (
             <p className="line-clamp-2 text-sm text-brand-muted">{summary}</p>
           )}
           <div className="mt-auto flex items-center justify-between gap-2 pt-3">

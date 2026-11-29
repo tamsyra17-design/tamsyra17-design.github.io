@@ -1,10 +1,13 @@
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import HeroBand from '@/components/home/HeroBand';
+import HeroSlider from '@/components/home/HeroSlider';
+import { heroSlides } from '@/lib/heroSlides';
 import CategoryStrip from '@/components/home/CategoryStrip';
 import CtaBand from '@/components/home/CtaBand';
+import StoreName from '@/components/layout/StoreName';
 import SectionHeading from '@/components/home/SectionHeading';
 import ProductCard from '@/components/product/ProductCard';
 import { Link } from '@/i18n/navigation';
@@ -22,15 +25,30 @@ export default async function HomePage({ params }: HomePageProps) {
   }
 
   setRequestLocale(locale);
+  const tHome = await getTranslations('home');
+  const storeName = (
+    <Suspense fallback={tHome('hero')}>
+      <StoreName />
+    </Suspense>
+  );
 
   return (
     <>
-      <HeroBand />
+      {/* Admin slides stream in; the classic hero shows until then and when there are none. */}
+      <Suspense fallback={<HeroBand title={storeName} />}>
+        <HomeHero storeName={storeName} />
+      </Suspense>
       <Suspense fallback={null}>
         <HomeCatalog locale={locale} />
       </Suspense>
     </>
   );
+}
+
+async function HomeHero({ storeName }: { storeName: ReactNode }) {
+  const slides = await heroSlides();
+
+  return slides.length > 0 ? <HeroSlider slides={slides} heading={storeName} /> : <HeroBand title={storeName} />;
 }
 
 async function HomeCatalog({ locale }: { locale: (typeof routing.locales)[number] }) {
@@ -86,6 +104,7 @@ async function HomeCatalog({ locale }: { locale: (typeof routing.locales)[number
         <div className="mt-10 flex justify-center">
           <Link
             href="/shop"
+            data-font="button"
             className="rounded-full border-2 border-brand-green px-7 py-2.5 font-semibold text-brand-green transition-colors hover:bg-brand-green hover:text-white dark:border-brand-gold-light dark:text-brand-gold-light"
           >
             {t('viewAll')}

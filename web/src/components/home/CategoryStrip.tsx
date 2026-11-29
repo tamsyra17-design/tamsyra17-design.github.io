@@ -23,12 +23,28 @@ export default function CategoryStrip({ categories, locale }: CategoryStripProps
                 href={`/categories/${category.slug}`}
                 className="brand-gradient group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-2xl p-4 text-white shadow-md transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-green/30"
               >
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-4 end-2 text-8xl font-extrabold text-white/10 transition-transform duration-500 group-hover:scale-110"
-                >
-                  {name.charAt(0)}
-                </span>
+                {category.image ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- API-hosted images, origin is deploy-specific */}
+                    <img
+                      src={category.image}
+                      alt=""
+                      loading="lazy"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-brand-green-dark/90 via-brand-green-dark/30 to-transparent"
+                    />
+                  </>
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-4 end-2 text-8xl font-extrabold text-white/10 transition-transform duration-500 group-hover:scale-110"
+                  >
+                    {name.charAt(0)}
+                  </span>
+                )}
                 {category.is_rental_only && (
                   <span className="glass absolute top-3 start-3 rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
                     {tHome('rentalOnly')}

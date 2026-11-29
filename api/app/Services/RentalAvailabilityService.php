@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\PosReservation;
 use App\Models\Product;
 use App\Models\RentalBooking;
 use App\Models\RentalPolicy;
@@ -40,12 +41,21 @@ class RentalAvailabilityService
             ->whereDate('start_date', '<', $end->copy()->addDays($buffer)->toDateString())
             ->whereDate('end_date', '>', $start->copy()->subDays($buffer)->toDateString());
 
-        return RentalUnit::query()
+        $units = RentalUnit::query()
             ->where('product_id', $product->getKey())
             ->where('status', 'available')
             ->whereNotIn('id', $conflicting)
             ->orderBy('code')
             ->get();
+
+        // Rentals made in the POS hold units without naming them: take that many away.
+        $heldByPos = (int) PosReservation::query()
+            ->where('product_id', $product->getKey())
+            ->whereDate('starts_on', '<', $end->copy()->addDays($buffer)->toDateString())
+            ->whereDate('ends_on', '>', $start->copy()->subDays($buffer)->toDateString())
+            ->sum('quantity');
+
+        return $heldByPos > 0 ? $units->slice($heldByPos)->values() : $units;
     }
 
     /**

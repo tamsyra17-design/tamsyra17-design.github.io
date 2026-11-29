@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafb;
-  --foreground: #0f172a;
+  /* Palette shared with aleizom.com. */
+  --background: #f8f6f1;
+  --foreground: #0f1a1b;
 
   /* "green" tokens carry the deep teal brand colour. */
-  --brand-green: #1f4e55;
-  --brand-green-dark: #153a40;
-  --brand-green-light: #2f6b73;
-  --brand-gold: #a87a26;
-  --brand-gold-light: #d4a73f;
-  --brand-sand: #e8f0f0;
-  --brand-sand-dark: #d3e1e2;
-  --brand-ink: #0f172a;
-  --brand-muted: #5b6b7c;
-  --brand-border: #e2e8f0;
+  --brand-green: #0e4a4c;
+  --brand-green-dark: #0a3638;
+  --brand-green-light: #156b6d;
+  --brand-gold: #b8863c;
+  --brand-gold-light: #d6a95e;
+  --brand-sand: #e4f1f1;
+  --brand-sand-dark: #cfe4e4;
+  --brand-ink: #0f1a1b;
+  --brand-muted: #6e7e7f;
+  --brand-border: rgb(15 26 27 / 0.09);
   --brand-surface: #ffffff;
 }
 
@@ -35,9 +36,13 @@
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-arabic: var(--font-ibm-plex-sans-arabic), "IBM Plex Sans Arabic",
-    "Noto Sans Arabic", ui-sans-serif, sans-serif;
-  --font-display: "Playfair Display", "Noto Serif", Georgia, serif;
+  --font-arabic: var(--font-tajawal), "Tajawal", "Noto Sans Arabic", ui-sans-serif, sans-serif;
+  --font-display: var(--font-amiri), "Amiri", Georgia, serif;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -121,5 +126,34 @@ body {
   * {
     transition-duration: 0ms !important;
     animation-duration: 0ms !important;
+  }
+}
+
+/* Announcement strip above the header. */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+
+[dir="rtl"] .marquee-track {
+  animation-name: marquee-rtl;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-rtl {
+  to {
+    transform: translateX(50%);
   }
 }

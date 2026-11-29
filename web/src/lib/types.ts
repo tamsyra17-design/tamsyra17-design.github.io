@@ -9,6 +9,8 @@ export interface Category {
   name: Translations;
   parent_id: number | null;
   is_rental_only: boolean;
+  /** Absolute URL of the category image, or null. */
+  image?: string | null;
 }
 
 /** List shape from `GET /api/v1/products` (ProductResource). */
@@ -24,6 +26,8 @@ export interface Product {
   is_featured: boolean;
   available_for_sale: boolean;
   available_for_rental: boolean;
+  /** Absolute URL of the primary image, or null. */
+  image?: string | null;
   /** Absolute URL of a meshopt-compressed GLB, or null (the viewer shows a silhouette). */
   model_3d_url?: string | null;
   model_3d_poster?: string | null;

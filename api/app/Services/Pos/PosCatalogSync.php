@@ -1,0 +1,268 @@
+<?php
+
+namespace App\Services\Pos;
+
+use App\Models\PosReservation;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\RentalUnit;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+/**
+ * Pulls the POS items marked "Show on website" into the catalogue.
+ *
+ * The POS owns name, price, stock, the main photo, rentability, the rental
+ * fleet and its reservations; those are overwritten on every sync. The shop
+ * owns description, category, extra photos and 3D models, which are only set
+ * when a product is first created.
+ */
+class PosCatalogSync
+{
+    /** Stock shown for POS items that do not track stock. */
+    private const UNTRACKED_STOCK = 999;
+
+    public function __construct(private readonly PosClient $client) {}
+
+    /**
+     * @return array{created: int, updated: int, deactivated: int, images: int}
+     */
+    public function run(): array
+    {
+        // One sync at a time: the webhook and the scheduler can overlap.
+        return Cache::lock('pos-catalog-sync', 120)->block(30, fn (): array => $this->sync());
+    }
+
+    /**
+     * @return array{created: int, updated: int, deactivated: int, images: int}
+     */
+    private function sync(): array
+    {
+        $stats = ['created' => 0, 'updated' => 0, 'deactivated' => 0, 'images' => 0];
+        $seen = [];
+
+        foreach ($this->client->items() as $item) {
+            $code = (string) ($item['code'] ?? '');
+            if ($code === '') {
+                continue;
+            }
+
+            $seen[] = $code;
+            $product = Product::query()->where('pos_code', $code)->first();
+            $isNew = $product === null;
+
+            DB::transaction(function () use ($item, $code, &$product, $isNew): void {
+                $product = $isNew ? $this->createProduct($item, $code) : $product;
+                $this->applyPosFields($product, $item);
+                $this->syncVariant($product, $item, $code);
+                $this->syncRentals($product, $item);
+            });
+
+            if ($this->syncImage($product, $item, $code)) {
+                $stats['images']++;
+            }
+
+            $stats[$isNew ? 'created' : 'updated']++;
+        }
+
+        $stats['deactivated'] = Product::query()
+            ->whereNotNull('pos_code')
+            ->whereNotIn('pos_code', $seen)
+            ->where('is_active', true)
+            ->update(['is_active' => false]);
+
+        return $stats;
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     */
+    private function createProduct(array $item, string $code): Product
+    {
+        $description = filled($item['description'] ?? null)
+            ? ['ar' => (string) $item['description'], 'en' => (string) $item['description']]
+            : null;
+
+        $product = new Product([
+            'sku' => $this->uniqueSku($code),
+            'slug' => $this->uniqueSlug((string) ($item['name'] ?? $code)),
+            'name' => $this->names($item),
+            'short_description' => $description,
+            'description' => $description,
+            'weight_grams' => 500,
+        ]);
+        $product->pos_code = $code;
+        $product->save();
+
+        return $product;
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     */
+    private function applyPosFields(Product $product, array $item): void
+    {
+        $price = (int) ($item['price_baisa'] ?? 0);
+
+        $product->fill([
+            'name' => $this->names($item),
+            // No POS sell price means rental-only on the website.
+            'price_baisa' => $price > 0 ? $price : null,
+            'is_rentable' => (bool) ($item['is_rentable'] ?? false),
+            'is_active' => true,
+        ]);
+        $product->pos_synced_at = now();
+        $product->save();
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     */
+    private function syncVariant(Product $product, array $item, string $code): void
+    {
+        $stock = ($item['track_stock'] ?? true) ? max(0, (int) ($item['quantity'] ?? 0)) : self::UNTRACKED_STOCK;
+
+        $variant = $product->variants()->where('sku', $code.'-STD')->first()
+            ?? $product->variants()->orderBy('id')->first();
+
+        if ($variant === null) {
+            $product->variants()->create([
+                'sku' => $code.'-STD',
+                'name' => ['ar' => 'قياسي', 'en' => 'Standard'],
+                'price_baisa' => null,
+                'sale_stock' => $stock,
+                'attributes' => [],
+                'is_active' => true,
+            ]);
+
+            return;
+        }
+
+        $variant->update(['sale_stock' => $stock, 'is_active' => true]);
+    }
+
+    /**
+     * Rental fleet = on the shelf + out on POS rentals; POS rentals (out or
+     * booked) become reservations that block those dates here.
+     *
+     * @param  array<string, mixed>  $item
+     */
+    private function syncRentals(Product $product, array $item): void
+    {
+        PosReservation::query()->where('product_id', $product->getKey())->delete();
+
+        if (! ($item['is_rentable'] ?? false)) {
+            return;
+        }
+
+        $fleet = max(0, (int) ($item['quantity'] ?? 0)) + max(0, (int) ($item['rented_out'] ?? 0));
+        $units = $product->rentalUnits()->where('code', 'like', 'POS-%')->orderBy('id')->get();
+
+        for ($n = $units->count() + 1; $n <= $fleet; $n++) {
+            $product->rentalUnits()->create(['code' => 'POS-'.$n, 'status' => 'available']);
+        }
+
+        // Units beyond the fleet are retired, not deleted: they may hold web bookings.
+        foreach ($product->rentalUnits()->where('code', 'like', 'POS-%')->orderBy('id')->get() as $index => $unit) {
+            $status = $index < $fleet ? 'available' : 'retired';
+            if ($unit->status !== $status && $unit->status !== 'maintenance') {
+                $unit->update(['status' => $status]);
+            }
+        }
+
+        $tomorrow = Carbon::tomorrow();
+
+        foreach ($item['reservations'] ?? [] as $reservation) {
+            $from = Carbon::parse($reservation['from']);
+            $to = Carbon::parse($reservation['to']);
+
+            // An item still out past its due date stays blocked until it comes back.
+            if (($reservation['status'] ?? '') === 'out' && $to->lt($tomorrow)) {
+                $to = $tomorrow->copy();
+            }
+
+            PosReservation::query()->create([
+                'product_id' => $product->getKey(),
+                'starts_on' => $from->toDateString(),
+                'ends_on' => $to->max($from->copy()->addDay())->toDateString(),
+                'quantity' => max(1, (int) ($reservation['quantity'] ?? 1)),
+            ]);
+        }
+    }
+
+    /**
+     * The POS photo becomes the primary image (path products/{id}/pos-{code}.jpg).
+     * Downloaded only when the POS item changed since the last sync.
+     *
+     * @param  array<string, mixed>  $item
+     */
+    private function syncImage(Product $product, array $item, string $code): bool
+    {
+        $url = $item['image_url'] ?? null;
+        $path = 'products/'.$product->getKey().'/pos-'.Str::slug($code).'.jpg';
+        $existing = $product->images()->where('path', $path)->first();
+
+        if (! is_string($url) || $url === '') {
+            $existing?->delete();
+
+            return false;
+        }
+
+        $changedAt = isset($item['updated_at']) ? Carbon::parse($item['updated_at']) : null;
+        if ($existing !== null && Storage::disk('public')->exists($path)
+            && $changedAt !== null && $existing->updated_at?->gte($changedAt)) {
+            return false;
+        }
+
+        $bytes = $this->client->download($url);
+        if ($bytes === null) {
+            return false;
+        }
+
+        Storage::disk('public')->put($path, $bytes);
+        $product->images()->where('path', '!=', $path)->update(['is_primary' => false]);
+
+        $image = $existing ?? $product->images()->make(['path' => $path, 'sort_order' => 0]);
+        $image->fill(['alt' => $product->name, 'is_primary' => true]);
+        $image->touch();
+        $image->save();
+
+        return true;
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     * @return array{ar: string, en: string}
+     */
+    private function names(array $item): array
+    {
+        $en = trim((string) ($item['name'] ?? ''));
+        $ar = trim((string) ($item['name_ar'] ?? '')) ?: $en;
+
+        return ['ar' => $ar, 'en' => $en !== '' ? $en : $ar];
+    }
+
+    private function uniqueSku(string $code): string
+    {
+        $sku = $code;
+        for ($n = 2; Product::query()->where('sku', $sku)->exists(); $n++) {
+            $sku = $code.'-'.$n;
+        }
+
+        return $sku;
+    }
+
+    private function uniqueSlug(string $name): string
+    {
+        $base = Str::slug($name) ?: 'item';
+        $slug = 'pos-'.$base;
+        for ($n = 2; Product::query()->where('slug', $slug)->exists(); $n++) {
+            $slug = 'pos-'.$base.'-'.$n;
+        }
+
+        return $slug;
+    }
+}

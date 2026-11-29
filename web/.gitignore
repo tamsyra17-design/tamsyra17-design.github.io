@@ -15,6 +15,11 @@
 
 # next.js
 /.next/
+# Side-by-side production builds (NEXT_DIST_DIR) and the server log.
+# Also keeps Tailwind from scanning built HTML for class names.
+/.next-build/
+/.next-old/
+/next-start.log
 /out/
 
 # production

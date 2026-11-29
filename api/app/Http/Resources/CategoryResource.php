@@ -25,6 +25,7 @@ class CategoryResource extends JsonResource
             ],
             'parent_id' => $this->parent_id,
             'is_rental_only' => $this->is_rental_only,
+            'image' => ProductResource::publicUrl($this->image_path),
         ];
     }
 }

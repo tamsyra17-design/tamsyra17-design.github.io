@@ -28,7 +28,7 @@ export default function LocaleSwitcher() {
         locale={targetLocale}
         lang={targetLocale}
         dir={targetLocale === 'ar' ? 'rtl' : 'ltr'}
-        className={`glass rounded-full px-4 py-1.5 text-sm font-medium text-white transition-colors hover:border-brand-gold-light hover:text-brand-gold-light ${
+        className={`grid h-[42px] min-w-[42px] place-items-center rounded-full border border-brand-border bg-white/80 px-3.5 text-sm font-medium text-brand-ink shadow-sm transition-colors hover:border-brand-gold hover:text-brand-green dark:bg-white/10 dark:text-white ${
           targetLocale === 'ar' ? 'font-arabic' : 'font-sans'
         }`}
       >

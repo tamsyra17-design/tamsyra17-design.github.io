@@ -13,6 +13,8 @@ export interface CartItem {
   slug?: string;
   /** Both-language names so the cart follows the active locale. */
   names?: Translations;
+  /** Product image URL captured at add time, for the cart drawer. */
+  image?: string | null;
 }
 
 /** Upper bound for a single line's quantity. */

@@ -3,9 +3,11 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\HeroSlideController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PageController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
+use App\Http\Controllers\Api\V1\PosWebhookController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\RentalAvailabilityController;
 use App\Http\Controllers\Api\V1\RentalController;
@@ -25,6 +27,7 @@ Route::get('/v1/products/{slug}', [ProductController::class, 'show']);
 Route::get('/v1/rental/products/{slug}/availability', [RentalAvailabilityController::class, 'show']);
 
 Route::get('/v1/settings/public', [SettingController::class, 'public']);
+Route::get('/v1/hero-slides', [HeroSlideController::class, 'index']);
 
 Route::get('/v1/pages/{slug}', [PageController::class, 'show']);
 
@@ -38,6 +41,7 @@ Route::get('/v1/orders/{number}', [OrderController::class, 'show'])->middleware(
 Route::post('/v1/rental/quote', [RentalQuoteController::class, 'store']);
 Route::get('/v1/shipping/rates', [ShippingRateController::class, 'index']);
 Route::post('/v1/payments/webhook/{gateway}', [PaymentWebhookController::class, 'handle']);
+Route::post('/v1/pos/webhook', PosWebhookController::class)->middleware('throttle:60,1,pos-webhook');
 Route::post('/v1/rentals', [RentalController::class, 'store']);
 Route::get('/v1/rentals/{number}', [RentalController::class, 'show']);
 

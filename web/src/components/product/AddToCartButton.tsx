@@ -9,6 +9,7 @@ import {
   type Translations,
 } from '@/lib/types';
 import { useCartStore } from '@/stores/cart';
+import { useCartDrawer } from '@/stores/cartDrawer';
 import { useCartHydrated } from '@/stores/useCartHydrated';
 import Price from './Price';
 
@@ -22,6 +23,8 @@ interface AddToCartButtonProps {
   variants: ProductVariant[];
   inStock: boolean;
   locale: Locale;
+  /** Primary image URL, shown in the cart drawer. */
+  image?: string | null;
 }
 
 export default function AddToCartButton({
@@ -33,11 +36,13 @@ export default function AddToCartButton({
   variants,
   inStock,
   locale,
+  image,
 }: AddToCartButtonProps) {
   const t = useTranslations('product');
   const selectId = useId();
   const hydrated = useCartHydrated();
   const addItem = useCartStore((state) => state.addItem);
+  const openDrawer = useCartDrawer((state) => state.setOpen);
   const [variantId, setVariantId] = useState<number | null>(
     variants[0]?.id ?? null,
   );
@@ -63,8 +68,10 @@ export default function AddToCartButton({
       qty: 1,
       slug,
       names,
+      image: image ?? null,
     });
     setAdded(true);
+    openDrawer(true);
   };
 
   return (

@@ -10,10 +10,10 @@ interface CategoryNavProps {
 }
 
 const chip =
-  'rounded-full border px-3 py-1 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-brand-gold';
+  'block rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand-gold';
 const idle =
-  'border-brand-sand text-foreground/80 hover:border-brand-green hover:text-brand-green';
-const active = 'border-brand-green bg-brand-green text-white';
+  'border-brand-border bg-brand-surface text-foreground/80 shadow-sm hover:border-brand-green hover:text-brand-green dark:hover:border-brand-gold-light dark:hover:text-brand-gold-light';
+const active = 'border-brand-green bg-brand-green text-white shadow-md shadow-brand-green/20';
 
 export default function CategoryNav({
   categories,

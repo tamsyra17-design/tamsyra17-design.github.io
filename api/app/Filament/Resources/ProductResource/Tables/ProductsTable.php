@@ -27,6 +27,7 @@ class ProductsTable
                 ImageColumn::make('primary_image')
                     ->label(__('admin.fields.primary_image'))
                     ->state(fn (Product $record): ?string => $record->primaryImagePath())
+                    ->disk('public')
                     ->square(),
                 TextColumn::make('name.ar')
                     ->label(__('admin.fields.name_ar'))
@@ -34,6 +35,12 @@ class ProductsTable
                 TextColumn::make('sku')
                     ->label(__('admin.fields.sku'))
                     ->searchable(),
+                TextColumn::make('pos_code')
+                    ->label(__('admin.pos.code'))
+                    ->badge()
+                    ->placeholder('—')
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('price_baisa')
                     ->label(__('admin.fields.price'))
                     ->formatStateUsing(fn (?int $state): string => $state === null

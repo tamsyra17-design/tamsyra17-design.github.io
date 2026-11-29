@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    // The POS (dev-ishtiak): source of products, stock and rental reservations,
+    // and where web orders and rental bookings are sent. Empty URL = no link.
+    'pos' => [
+        'url' => env('POS_URL'),
+        'key' => env('POS_API_KEY'),
+        // Optional IP to reach the POS host directly (e.g. 127.0.0.1 when both
+        // run on the same Apache), skipping DNS and the Cloudflare tunnel.
+        'resolve' => env('POS_RESOLVE'),
+    ],
+
 ];

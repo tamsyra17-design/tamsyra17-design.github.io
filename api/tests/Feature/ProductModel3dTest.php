@@ -26,8 +26,8 @@ it('resolves stored upload paths to absolute public-disk urls', function () {
 
     $this->getJson("/api/v1/products/{$p->slug}")
         ->assertOk()
-        ->assertJsonPath('data.model_3d_url', Storage::disk('public')->url('models/khanjar.glb'))
-        ->assertJsonPath('data.model_3d_poster', Storage::disk('public')->url('models/khanjar.webp'));
+        ->assertJsonPath('data.model_3d_url', url(Storage::disk('public')->url('models/khanjar.glb')))
+        ->assertJsonPath('data.model_3d_poster', url(Storage::disk('public')->url('models/khanjar.webp')));
 });
 
 it('returns null model fields when none are set', function () {

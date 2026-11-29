@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import type { Locale } from '@/i18n/routing';
 import { apiGet } from '@/lib/api';
-import { formatOmr } from '@/lib/money';
+import Money from '@/components/product/Money';
 import { translate } from '@/lib/types';
 
 interface RentalConfirmationProps {
@@ -71,10 +71,10 @@ export default function RentalConfirmation({
         {t('status')}: {rental.status}
       </p>
       <p>
-        {t('deposit')}: {formatOmr(rental.deposit_baisa, locale)} ({rental.payment_status})
+        {t('deposit')}: <Money baisa={rental.deposit_baisa} locale={locale} /> ({rental.payment_status})
       </p>
       <p className="font-semibold">
-        {t('total')}: {formatOmr(rental.total_baisa, locale)}
+        {t('total')}: <Money baisa={rental.total_baisa} locale={locale} />
       </p>
       <p>
         {rental.start_date} → {rental.end_date} ({rental.days} {t('days')})
@@ -82,7 +82,7 @@ export default function RentalConfirmation({
       <ul className="flex flex-col gap-1">
         {rental.items.map((item, i) => (
           <li key={i}>
-            {translate(item.name, locale)} — {formatOmr(item.line_total_baisa, locale)}
+            {translate(item.name, locale)} — <Money baisa={item.line_total_baisa} locale={locale} />
           </li>
         ))}
       </ul>

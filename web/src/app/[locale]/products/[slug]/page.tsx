@@ -8,7 +8,7 @@ import Price from '@/components/product/Price';
 import ProductGallery from '@/components/product/ProductGallery';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
-import { ApiError, apiGet } from '@/lib/api';
+import { ApiError, apiGet, storageUrl } from '@/lib/api';
 import { translate, type ProductDetail, type Resource } from '@/lib/types';
 
 type ProductPageProps = PageProps<'/[locale]/products/[slug]'>;
@@ -16,7 +16,7 @@ type ProductPageProps = PageProps<'/[locale]/products/[slug]'>;
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
   return {
-    title: `${slug} — Omani Heritage Shop`,
+    title: `${slug} — Tamsirat Aleiz`,
     alternates: {
       languages: {
         ar: `/ar/products/${slug}`,
@@ -72,6 +72,7 @@ async function ProductDetailView({
   const summary = translate(product.short_description, locale);
   const description = translate(product.description, locale);
   const inStock = product.available_for_sale;
+  const primaryImage = product.images.find((image) => image.is_primary) ?? product.images[0];
 
   return (
     <div className="flex flex-col gap-6">
@@ -136,6 +137,7 @@ async function ProductDetailView({
             variants={product.variants}
             inStock={inStock}
             locale={locale}
+            image={primaryImage ? storageUrl(primaryImage.path) : null}
           />
 
           {product.is_rentable && (

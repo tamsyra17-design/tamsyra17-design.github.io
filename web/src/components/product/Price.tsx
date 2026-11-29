@@ -1,5 +1,5 @@
 import type { Locale } from '@/i18n/routing';
-import { formatOmr } from '@/lib/money';
+import Money from './Money';
 
 interface PriceProps {
   baisa: number;
@@ -14,7 +14,7 @@ export default function Price({ baisa, locale, className }: PriceProps) {
       dir={locale === 'ar' ? 'rtl' : 'ltr'}
       className={`tabular-nums font-semibold ${className ?? ''}`}
     >
-      {formatOmr(baisa, locale)}
+      <Money baisa={baisa} locale={locale} />
     </span>
   );
 }

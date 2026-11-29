@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Services\Pos;
+
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+
+/**
+ * HTTP client for the POS shop API (`/api/shop/*`), authenticated with the
+ * shared key in the X-Shop-Key header.
+ */
+class PosClient
+{
+    public static function configured(): bool
+    {
+        return filled(config('services.pos.url')) && filled(config('services.pos.key'));
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     *
+     * @throws RequestException
+     */
+    public function items(): array
+    {
+        return $this->request()->get('api/shop/items')->throw()->json('data', []);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     *
+     * @throws RequestException
+     */
+    public function createOrder(array $payload): array
+    {
+        return $this->request()->post('api/shop/orders', $payload)->throw()->json('data', []);
+    }
+
+    /** Image bytes from a POS item photo URL (only on the POS host). */
+    public function download(string $url): ?string
+    {
+        if (parse_url($url, PHP_URL_HOST) !== parse_url((string) config('services.pos.url'), PHP_URL_HOST)) {
+            return null;
+        }
+
+        $response = Http::timeout(15)->withOptions($this->resolveOptions($url))->get($url);
+
+        return $response->successful() ? $response->body() : null;
+    }
+
+    private function request(): PendingRequest
+    {
+        if (! self::configured()) {
+            throw new RuntimeException('The POS link is not configured (POS_URL / POS_API_KEY).');
+        }
+
+        $base = rtrim((string) config('services.pos.url'), '/').'/';
+
+        return Http::baseUrl($base)
+            ->withHeaders(['X-Shop-Key' => (string) config('services.pos.key')])
+            ->withOptions($this->resolveOptions($base))
+            ->acceptJson()
+            ->timeout(15)
+            ->connectTimeout(5);
+    }
+
+    /**
+     * Pin the POS host to POS_RESOLVE (the Host header and URL stay the same).
+     *
+     * @return array<string, mixed>
+     */
+    private function resolveOptions(string $url): array
+    {
+        $ip = (string) config('services.pos.resolve');
+        $host = (string) parse_url($url, PHP_URL_HOST);
+
+        if ($ip === '' || $host === '') {
+            return [];
+        }
+
+        $port = parse_url($url, PHP_URL_PORT) ?: (parse_url($url, PHP_URL_SCHEME) === 'https' ? 443 : 80);
+
+        return ['curl' => [CURLOPT_RESOLVE => ["{$host}:{$port}:{$ip}"]]];
+    }
+}
