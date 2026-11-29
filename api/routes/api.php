@@ -38,12 +38,18 @@ Route::post('/v1/orders', [OrderController::class, 'store'])->middleware('thrott
 // Guest tracking: number + phone. Throttled to slow number/phone guessing.
 Route::get('/v1/orders/{number}', [OrderController::class, 'show'])->middleware('throttle:30,1,orders-show');
 
-Route::post('/v1/rental/quote', [RentalQuoteController::class, 'store']);
+// Rental writes are unauthenticated too: a booking holds stock for its dates,
+// so scripted bookings could block the fleet. Quotes are recalculated as
+// customers pick dates, so that bucket is looser.
+Route::post('/v1/rental/quote', [RentalQuoteController::class, 'store'])->middleware('throttle:60,1,rental-quote');
 Route::get('/v1/shipping/rates', [ShippingRateController::class, 'index']);
-Route::post('/v1/payments/webhook/{gateway}', [PaymentWebhookController::class, 'handle']);
+Route::post('/v1/payments/webhook/{gateway}', [PaymentWebhookController::class, 'handle'])
+    ->where('gateway', '[a-z0-9_-]+')
+    ->middleware('throttle:60,1,payments-webhook');
 Route::post('/v1/pos/webhook', PosWebhookController::class)->middleware('throttle:60,1,pos-webhook');
-Route::post('/v1/rentals', [RentalController::class, 'store']);
-Route::get('/v1/rentals/{number}', [RentalController::class, 'show']);
+Route::post('/v1/rentals', [RentalController::class, 'store'])->middleware('throttle:10,1,rentals-store');
+// Guest tracking: number + phone, throttled like order tracking.
+Route::get('/v1/rentals/{number}', [RentalController::class, 'show'])->middleware('throttle:30,1,rentals-show');
 
 Route::prefix('v1/auth')->group(function () {
     // Both endpoints are unauthenticated writes, so each gets its own named

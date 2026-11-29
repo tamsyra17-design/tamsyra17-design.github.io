@@ -15,4 +15,15 @@ return [
         'swift' => env('BANK_TRANSFER_SWIFT'),
     ],
 
+    /*
+    | Online gateways. A gateway's webhook is accepted only when it carries an
+    | X-Signature header: hex HMAC-SHA256 of the raw request body, keyed with
+    | that gateway's webhook_secret. A gateway without a secret rejects every
+    | webhook, so a fake "paid" call can never mark an order paid.
+    */
+    'gateways' => [
+        'thawani' => ['webhook_secret' => env('THAWANI_WEBHOOK_SECRET')],
+        'stripe' => ['webhook_secret' => env('STRIPE_WEBHOOK_SECRET')],
+    ],
+
 ];
