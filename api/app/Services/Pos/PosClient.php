@@ -5,7 +5,9 @@ namespace App\Services\Pos;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
+use Throwable;
 
 /**
  * HTTP client for the POS shop API (`/api/shop/*`), authenticated with the
@@ -39,14 +41,35 @@ class PosClient
         return $this->request()->post('api/shop/orders', $payload)->throw()->json('data', []);
     }
 
-    /** Image bytes from a POS item photo URL (only on the POS host). */
+    /**
+     * Image bytes from a POS item photo URL (only on the POS host), or null.
+     *
+     * The POS writes its public https:// address into photo links, but this
+     * server reaches the POS directly (POS_URL / POS_RESOLVE), where the
+     * public certificate is not served. So the photo is fetched with POS_URL's
+     * scheme. A photo that cannot be fetched is skipped: it must never stop
+     * the stock and price sync.
+     */
     public function download(string $url): ?string
     {
-        if (parse_url($url, PHP_URL_HOST) !== parse_url((string) config('services.pos.url'), PHP_URL_HOST)) {
+        $base = (string) config('services.pos.url');
+
+        if (parse_url($url, PHP_URL_HOST) !== parse_url($base, PHP_URL_HOST)) {
             return null;
         }
 
-        $response = Http::timeout(15)->withOptions($this->resolveOptions($url))->get($url);
+        $scheme = parse_url($base, PHP_URL_SCHEME);
+        if (is_string($scheme) && $scheme !== '') {
+            $url = preg_replace('#^https?://#i', $scheme.'://', $url) ?? $url;
+        }
+
+        try {
+            $response = Http::timeout(15)->withOptions($this->resolveOptions($url))->get($url);
+        } catch (Throwable $e) {
+            Log::warning('POS photo download failed', ['url' => $url, 'error' => $e->getMessage()]);
+
+            return null;
+        }
 
         return $response->successful() ? $response->body() : null;
     }
