@@ -79,6 +79,16 @@ class PosOrderPusher
         return in_array(mb_strtolower($variant), ['', 'standard', mb_strtolower($product)], true) ? '' : $variant;
     }
 
+    /** The POS option id behind a synced option's SKU, or null. */
+    private function posVariantId(?string $posCode, string $sku): ?int
+    {
+        if ($posCode === null || $posCode === '') {
+            return null;
+        }
+
+        return preg_match('/^'.preg_quote($posCode, '/').'-V(\d+)$/', $sku, $match) === 1 ? (int) $match[1] : null;
+    }
+
     /** English text of an {ar, en} pair, Arabic when English is missing. */
     private function english(mixed $pair): string
     {
@@ -98,6 +108,8 @@ class PosOrderPusher
             'name' => $this->lineName($item->name) ?: (string) ($item->product?->name['en'] ?? $item->product?->pos_code ?? ''),
             // The option on its own too, so the POS can list it separately.
             'variant' => $this->variantName($item->name) ?: null,
+            // A POS-made option ("<code>-V<id>"): the register adds that option.
+            'variant_id' => $this->posVariantId($item->product?->pos_code, (string) $item->sku),
             'quantity' => (int) $item->qty,
             'price_baisa' => (int) $item->unit_price_baisa,
         ])->values()->all();

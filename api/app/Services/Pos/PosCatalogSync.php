@@ -66,6 +66,8 @@ class PosCatalogSync
                 $stats['images']++;
             }
 
+            $this->syncVariantImages($product, $item, $code);
+
             $stats[$isNew ? 'created' : 'updated']++;
         }
 
@@ -129,22 +131,61 @@ class PosCatalogSync
             : self::UNTRACKED_STOCK;
 
         // The POS has one stock number per item, so every website variant of
-        // it sells from that one pool. Variants the shop adds (colours, sizes,
-        // ...) are the shop's to name, price and switch off; sync never
-        // touches them.
+        // it sells from that one pool.
         $product->shared_stock = $stock;
         $product->save();
 
+        // Options made in the POS (colour, size, ...) become website options
+        // with SKU "<code>-V<pos id>"; the POS owns their name and price.
+        // Options the shop adds on the website (other SKUs) are left alone.
+        $posOptions = array_values(array_filter(
+            is_array($item['variants'] ?? null) ? $item['variants'] : [],
+            fn ($option): bool => is_array($option) && (int) ($option['id'] ?? 0) > 0 && trim((string) ($option['name'] ?? '')) !== '',
+        ));
+        $current = [];
+
+        foreach ($posOptions as $index => $option) {
+            $sku = $code.'-V'.(int) $option['id'];
+            $current[] = $sku;
+            $en = trim((string) $option['name']);
+            $ar = trim((string) ($option['name_ar'] ?? '')) ?: $en;
+            $price = $option['price_baisa'] ?? null;
+
+            $product->variants()->updateOrCreate(['sku' => $sku], [
+                'name' => ['ar' => $ar, 'en' => $en],
+                'price_baisa' => $price === null ? null : max(0, (int) $price),
+                'sale_stock' => $stock,
+                'is_active' => true,
+            ] + ($product->variants()->where('sku', $sku)->exists() ? [] : ['attributes' => []]));
+        }
+
+        // Options deleted or switched off in the POS stop selling here.
+        $product->variants()
+            ->where('sku', 'like', $code.'-V%')
+            ->whereNotIn('sku', $current)
+            ->update(['is_active' => false]);
+
         $standard = $product->variants()->where('sku', $code.'-STD')->first();
 
-        if ($standard !== null) {
-            // Mirrored only for admin screens that list per-variant stock.
-            $standard->update(['sale_stock' => $stock]);
+        if ($posOptions !== []) {
+            // The customer picks one of the POS options; "Standard" is not one.
+            $standard?->update(['sale_stock' => $stock, 'is_active' => false]);
 
             return;
         }
 
-        if (! $product->variants()->exists()) {
+        if ($standard !== null) {
+            // Mirrored only for admin screens that list per-variant stock.
+            // Back on sale when nothing else is (e.g. the POS options were removed).
+            $standard->update([
+                'sale_stock' => $stock,
+                'is_active' => $standard->is_active || ! $product->variants()->where('is_active', true)->exists(),
+            ]);
+
+            return;
+        }
+
+        if (! $product->variants()->where('is_active', true)->exists()) {
             $product->variants()->create([
                 'sku' => $code.'-STD',
                 'name' => ['ar' => 'قياسي', 'en' => 'Standard'],
@@ -153,6 +194,45 @@ class PosCatalogSync
                 'attributes' => [],
                 'is_active' => true,
             ]);
+        }
+    }
+
+    /**
+     * Photos of POS options. A POS photo replaces the option's photo here
+     * when it changes (the POS gives every upload a new file name); an option
+     * without a POS photo keeps one the shop uploaded on the website.
+     *
+     * @param  array<string, mixed>  $item
+     */
+    private function syncVariantImages(Product $product, array $item, string $code): void
+    {
+        foreach (is_array($item['variants'] ?? null) ? $item['variants'] : [] as $option) {
+            $url = is_array($option) ? ($option['image_url'] ?? null) : null;
+
+            if (! is_string($url) || $url === '' || (int) ($option['id'] ?? 0) <= 0) {
+                continue;
+            }
+
+            $variant = $product->variants()->where('sku', $code.'-V'.(int) $option['id'])->first();
+            $file = Str::slug(pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_FILENAME)) ?: 'photo';
+            $path = 'products/'.$product->getKey().'/variants/pos-'.$file.'.jpg';
+
+            if ($variant === null || ($variant->image_path === $path && Storage::disk('public')->exists($path))) {
+                continue;
+            }
+
+            $bytes = $this->client->download($url);
+            if ($bytes === null) {
+                continue;
+            }
+
+            Storage::disk('public')->put($path, $bytes);
+            $old = $variant->image_path;
+            $variant->update(['image_path' => $path]);
+
+            if (is_string($old) && str_contains($old, '/variants/pos-') && $old !== $path) {
+                Storage::disk('public')->delete($old);
+            }
         }
     }
 

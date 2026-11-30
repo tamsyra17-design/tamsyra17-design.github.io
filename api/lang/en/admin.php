@@ -218,7 +218,7 @@ return [
         'code' => 'POS code',
         'managed' => 'Managed in the POS: change it there and it updates here automatically.',
         'shared_stock' => 'Shared POS stock',
-        'shared_stock_help' => 'This product comes from the POS, which keeps one stock count for it (now :count). Every variant sells from that count, so add as many options (colours, sizes, ...) as you like: selling any of them lowers the same number, and all show "sold out" together.',
+        'shared_stock_help' => 'This product comes from the POS, which keeps one stock count for it (now :count). Every variant sells from that count, so add as many options (colours, sizes, ...) as you like: selling any of them lowers the same number, and all show "sold out" together. Options made in the POS (SKU ending in -V and a number) take their name and price from the POS: change them there.',
         'sync' => 'Sync from POS',
         'sync_failed' => 'POS sync failed',
         'synced' => 'POS sync: :created new, :updated updated, :deactivated hidden, :images photos.',
