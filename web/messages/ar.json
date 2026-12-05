@@ -66,7 +66,11 @@
     "shopSubtitle": "قطع تراثية عُمانية أصيلة مع التوصيل إلى جميع أنحاء عُمان.",
     "searchLabel": "ابحث في المنتجات",
     "searchPlaceholder": "ابحث عن مصار، كمة، خنجر…",
-    "searchResults": "{count, plural, =0 {لا توجد نتائج لـ «{q}»} one {نتيجة واحدة لـ «{q}»} two {نتيجتان لـ «{q}»} few {# نتائج لـ «{q}»} many {# نتيجة لـ «{q}»} other {# نتيجة لـ «{q}»}}"
+    "searchResults": "{count, plural, =0 {لا توجد نتائج لـ «{q}»} one {نتيجة واحدة لـ «{q}»} two {نتيجتان لـ «{q}»} few {# نتائج لـ «{q}»} many {# نتيجة لـ «{q}»} other {# نتيجة لـ «{q}»}}",
+    "pagination": "الصفحات",
+    "previousPage": "السابق",
+    "nextPage": "التالي",
+    "pageNumber": "الصفحة {page}"
   },
   "product": {
     "breadcrumbLabel": "مسار التنقل",

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import PageBanner from '@/components/layout/PageBanner';
 import CategoryNav from '@/components/product/CategoryNav';
+import Pagination, { parsePage } from '@/components/product/Pagination';
 import ProductGrid, {
   ProductGridSkeleton,
 } from '@/components/product/ProductGrid';
@@ -43,12 +44,14 @@ async function ShopCatalog({
   searchParams: ShopPageProps['searchParams'];
 }) {
   const t = await getTranslations('catalog');
-  const raw = (await searchParams).q;
+  const search = await searchParams;
+  const raw = search.q;
   const q = (Array.isArray(raw) ? raw[0] : raw)?.trim().slice(0, 100) ?? '';
+  const page = parsePage(search.page);
 
   const [categories, products] = await Promise.all([
     apiGet<Collection<Category>>('/api/v1/categories'),
-    apiGet<Paginated<Product>>('/api/v1/products', q ? { q } : undefined),
+    apiGet<Paginated<Product>>('/api/v1/products', { q: q || undefined, page }),
   ]);
 
   return (
@@ -56,10 +59,11 @@ async function ShopCatalog({
       <CategoryNav categories={categories.data} locale={locale} />
       {q && (
         <p data-testid="search-summary" className="text-brand-muted">
-          {t('searchResults', { q, count: products.data.length })}
+          {t('searchResults', { q, count: products.meta.total })}
         </p>
       )}
       <ProductGrid products={products.data} locale={locale} />
+      <Pagination basePath="/shop" meta={products.meta} query={{ q: q || undefined }} />
     </>
   );
 }

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import PageBanner from '@/components/layout/PageBanner';
 import CategoryNav from '@/components/product/CategoryNav';
+import Pagination, { parsePage } from '@/components/product/Pagination';
 import ProductGrid, {
   ProductGridSkeleton,
 } from '@/components/product/ProductGrid';
@@ -19,12 +20,12 @@ import {
 
 type CategoryPageProps = PageProps<'/[locale]/categories/[slug]'>;
 
-export default function CategoryPage({ params }: CategoryPageProps) {
+export default function CategoryPage({ params, searchParams }: CategoryPageProps) {
   // The slug is only known at request time, so the whole body streams.
   return (
     <section className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
       <Suspense fallback={<ProductGridSkeleton />}>
-        <CategoryCatalog params={params} />
+        <CategoryCatalog params={params} searchParams={searchParams} />
       </Suspense>
     </section>
   );
@@ -32,8 +33,10 @@ export default function CategoryPage({ params }: CategoryPageProps) {
 
 async function CategoryCatalog({
   params,
-}: Pick<CategoryPageProps, 'params'>) {
+  searchParams,
+}: Pick<CategoryPageProps, 'params' | 'searchParams'>) {
   const { locale, slug } = await params;
+  const page = parsePage((await searchParams).page);
 
   if (!hasLocale(routing.locales, locale)) {
     notFound();
@@ -43,7 +46,7 @@ async function CategoryCatalog({
 
   const [categories, products] = await Promise.all([
     apiGet<Collection<Category>>('/api/v1/categories'),
-    apiGet<Paginated<Product>>('/api/v1/products', { category: slug }),
+    apiGet<Paginated<Product>>('/api/v1/products', { category: slug, page }),
   ]);
 
   const category = categories.data.find((item) => item.slug === slug);
@@ -61,6 +64,7 @@ async function CategoryCatalog({
         activeSlug={slug}
       />
       <ProductGrid products={products.data} locale={locale} />
+      <Pagination basePath={`/categories/${slug}`} meta={products.meta} />
     </>
   );
 }
