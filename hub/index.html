@@ -60,6 +60,11 @@
             margin: 40px 0 16px;
             color: var(--teal);
         }
+        /* The first heading sits on the teal hero, so it needs light text. */
+        .wrap > .section-title:first-child {
+            margin-top: 0;
+            color: #fff;
+        }
         .grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -199,20 +204,23 @@
             <span class="address">aleiz.qzz.io</span>
             <span class="go">Visit →</span>
         </a>
+    </div>
 
-         <a class="card" href="https://scanbridge.alezsaham.qzz.io/">
+    <h2 class="section-title">Software and portfolio</h2>
+    <div class="grid">
+        <a class="card" href="https://scanbridge.alezsaham.qzz.io/">
             <span class="tag">Software</span>
-            <h3>Software</h3>
-            <p>The shop on our original address.</p>
-            <span class="address">https://scanbridge.alezsaham.qzz.io</span>
+            <h3>ScanBridge</h3>
+            <p>Turn an Android phone into a wireless barcode scanner for your Windows PC.</p>
+            <span class="address">scanbridge.alezsaham.qzz.io</span>
             <span class="go">Visit →</span>
         </a>
 
-         <a class="card" href="https://portfolio.aleizom.com/">
+        <a class="card" href="https://portfolio.aleizom.com/">
             <span class="tag">Portfolio</span>
-            <h3>Portfolio</h3>
-            <p>The shop on our original address.</p>
-            <span class="address">https://portfolio.aleizom.com</span>
+            <h3>Developer portfolio</h3>
+            <p>Websites, landing pages and bug fixes we have built, with live demos.</p>
+            <span class="address">portfolio.aleizom.com</span>
             <span class="go">Visit →</span>
         </a>
     </div>
