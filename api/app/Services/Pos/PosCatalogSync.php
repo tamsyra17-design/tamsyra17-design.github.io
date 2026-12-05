@@ -2,6 +2,7 @@
 
 namespace App\Services\Pos;
 
+use App\Models\Category;
 use App\Models\OrderItem;
 use App\Models\PosReservation;
 use App\Models\Product;
@@ -16,15 +17,19 @@ use Illuminate\Support\Str;
 /**
  * Pulls the POS items marked "Show on website" into the catalogue.
  *
- * The POS owns name, price, stock, the main photo, rentability, the rental
- * fleet and its reservations; those are overwritten on every sync. The shop
- * owns description, category, extra photos and 3D models, which are only set
- * when a product is first created.
+ * The POS owns name, price, category, stock, the main photo, rentability, the
+ * rental fleet and its reservations; those are overwritten on every sync. The
+ * shop owns description, extra photos and 3D models, which are only set when a
+ * product is first created. An item with no POS category, or one of the POS's
+ * bookkeeping groups below, keeps the category the shop gave it.
  */
 class PosCatalogSync
 {
     /** Stock shown for POS items that do not track stock. */
     private const UNTRACKED_STOCK = 999;
+
+    /** POS groups that say how an item is used, not what it is (compared case-insensitively). */
+    private const SKIPPED_CATEGORIES = ['rent items', 'service'];
 
     public function __construct(private readonly PosClient $client) {}
 
@@ -117,8 +122,40 @@ class PosCatalogSync
             'is_rentable' => (bool) ($item['is_rentable'] ?? false),
             'is_active' => true,
         ]);
+
+        $category = $this->category($item['category'] ?? null);
+        if ($category !== null) {
+            $product->category_id = $category->getKey();
+        }
+
         $product->pos_synced_at = now();
         $product->save();
+    }
+
+    /**
+     * The shop category for a POS category name: an existing one with the same
+     * slug or English name, or a new one. Null when the item keeps the shop's.
+     */
+    private function category(mixed $name): ?Category
+    {
+        $name = is_string($name) ? trim(preg_replace('/\s+/u', ' ', $name)) : '';
+
+        if ($name === '' || in_array(mb_strtolower($name), self::SKIPPED_CATEGORIES, true)) {
+            return null;
+        }
+
+        $slug = Str::slug($name) ?: 'pos-'.substr(md5($name), 0, 8);
+
+        $existing = Category::query()->orderBy('id')->get()->first(
+            fn (Category $category): bool => mb_strtolower($category->slug) === $slug
+                || mb_strtolower(trim((string) ($category->name['en'] ?? ''))) === mb_strtolower($name),
+        );
+
+        return $existing ?? Category::query()->create([
+            'slug' => $slug,
+            'name' => ['ar' => $name, 'en' => $name],
+            'sort_order' => (int) Category::query()->max('sort_order') + 1,
+        ]);
     }
 
     /**
